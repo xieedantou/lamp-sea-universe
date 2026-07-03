@@ -1,0 +1,9 @@
+{
+  "name": "lamp-sea-universe",
+  "version": "1.0.0",
+  "description": "灯海多元宇宙 - 世界观展示与论坛",
+  "private": true,
+  "dependencies": {
+    "mongodb": "^6.0.0"
+  }
+}

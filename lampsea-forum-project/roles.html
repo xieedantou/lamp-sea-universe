@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/6de428572e5c4f0aa1d965a941aa2a40.jpg~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=202603291555408639EF2D640FA8DFFFB8&rrcfp=dafada99&x-expires=2090994940&x-signature=cGQBCmonW0ZkJzWy7QTmrE1Ymqc%3D" type="image/png">
+<title>角色图鉴 · 灯海多元宇宙</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        :root {
+            --bg-deep: #06060a;
+            --bg-surface: #0c0c14;
+            --bg-elevated: #12121c;
+            --text-primary: #e8e6e3;
+            --text-secondary: rgba(232,230,227,0.55);
+            --text-muted: rgba(232,230,227,0.3);
+            --accent-blue: #6b8dd6;
+            --accent-blue-dim: rgba(107,141,214,0.15);
+            --accent-gold: #c9a96e;
+            --accent-gold-dim: rgba(201,169,110,0.15);
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-hover: rgba(255,255,255,0.12);
+        }
+
+        /* ===== 页面容器 ===== */
+        .page-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== 返回按钮 ===== */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2.5rem;
+            padding: 0.6rem 1.5rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.88rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.06);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        /* ===== 页面标题 ===== */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.6rem;
+        }
+
+        .page-header .header-line {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            margin: 0 auto 1rem;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* ===== 区域筛选 ===== */
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* 搜索框 */
+        .search-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.7rem 1.2rem 0.7rem 2.8rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: "Noto Sans SC", sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-box input:focus {
+            border-color: rgba(107,141,214,0.35);
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 0 20px rgba(107,141,214,0.06);
+        }
+
+        .search-box .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        .search-box input:focus ~ .search-icon {
+            color: var(--accent-blue);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0.2rem;
+            line-height: 1;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-clear.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .search-clear:hover {
+            color: var(--text-primary);
+        }
+
+        /* 搜索无结果提示 */
+        .no-results {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .no-results.show {
+            display: block;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.2rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: "Noto Sans SC", sans-serif;
+        }
+
+        .filter-btn:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-blue-dim);
+            border-color: rgba(107,141,214,0.3);
+            color: var(--accent-blue);
+        }
+
+        /* ===== 区域分组 ===== */
+        .region-group {
+            margin-bottom: 3rem;
+        }
+
+        .region-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            font-weight: 400;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .region-title .region-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+
+        .region-title .region-count {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        /* ===== 角色网格 ===== */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .role-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .role-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+            border-color: rgba(107,141,214,0.2);
+        }
+
+        .role-avatar {
+            width: 100%;
+            height: 200px;
+            background: url('https://cdn.luogu.com.cn/upload/image_hosting/1lufc0sl.png') center/cover no-repeat;
+            position: relative;
+            transition: transform 0.5s ease;
+        }
+
+        .role-card:hover .role-avatar {
+            transform: scale(1.03);
+        }
+
+        .role-avatar-overlay {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 60%;
+            background: linear-gradient(transparent, var(--bg-surface));
+        }
+
+        .role-card-body {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .role-card-body h4 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.15rem;
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+            font-weight: 400;
+        }
+
+        .role-card-body p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+        }
+
+        .role-card-body .role-tags {
+            display: flex;
+            justify-content: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .role-card-body .role-tag {
+            padding: 0.15rem 0.5rem;
+            background: rgba(255,255,255,0.04);
+            border-radius: 4px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== 角色隐藏/显示 ===== */
+        .role-card.hidden {
+            display: none;
+        }
+
+        .region-group.hidden {
+            display: none;
+        }
+
+        /* ===== 页脚 ===== */
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 0;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .page-footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.88rem;
+        }
+
+        .page-footer a:hover {
+            color: var(--text-primary);
+            background: rgba(255,255,255,0.04);
+            border-color: var(--border-hover);
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .page-container { padding: 1rem; }
+            .page-header h1 { font-size: 1.6rem; }
+            .role-grid { grid-template-columns: 1fr; }
+            .filter-bar { gap: 0.4rem; }
+            .filter-btn { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+            .page-footer { flex-direction: column; gap: 1rem; }
+        }
+
+        /* 卡片光晕扫过 */
+        .role-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+            transition: left 0.6s ease;
+            pointer-events: none;
+        }
+        .role-card:hover::after { left: 150%; }
+    </style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<div class="page-container">
+    <a href="index.html" class="back-btn">&#8592; 返回首页</a>
+
+    <div class="page-header">
+        <h1>角色图鉴</h1>
+        <div class="header-line"></div>
+        <p>灯海中的每一束光，每一个值得被记住的灵魂</p>
+    </div>
+
+    <!-- 区域筛选 -->
+    <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="center">中心区</button>
+        <button class="filter-btn" data-filter="legend">传说区</button>
+        <button class="filter-btn" data-filter="reality">现实区</button>
+        <button class="filter-btn" data-filter="academy">异能学院区</button>
+        <button class="filter-btn" data-filter="derivative">二创区</button>
+        <button class="filter-btn" data-filter="endless">无尽区</button>
+    </div>
+
+    <!-- 搜索框 -->
+    <div class="search-wrap">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="搜索角色名、区域、标签..." autocomplete="off">
+            <span class="search-icon">&#128269;</span>
+            <button class="search-clear" id="searchClear" aria-label="清除搜索">&times;</button>
+        </div>
+    </div>
+
+    <div class="no-results" id="noResults">没有找到匹配的角色</div>
+
+    <!-- ===== 中心区 ===== -->
+    <div class="region-group scroll-reveal" data-region="center">
+        <div class="region-title">
+            <span class="region-dot" style="background: var(--accent-blue);"></span>
+            中心区
+            <span class="region-count">1 位角色</span>
+        </div>
+        <div class="role-grid">
+            <a href="role-bullet.html" class="role-card" data-region="center">
+                <div class="role-avatar" role="img" aria-label="邪恶弹头像"><div class="role-avatar-overlay"></div></div>
+                <div class="role-card-body">
+                    <h4>邪恶弹头（记录者）</h4>
+                    <p>灯海建立者 · 多元宇宙记录者</p>
+                    <div class="role-tags">
+                        <span class="role-tag">INFP</span>
+                        <span class="role-tag">铭世剑</span>
+                        <span class="role-tag">创作者</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== 传说区 ===== -->
+    <div class="region-group scroll-reveal" data-region="legend">
+        <div class="region-title">
+            <span class="region-dot" style="background: #c44040;"></span>
+            传说区
+            <span class="region-count">1 位角色</span>
+        </div>
+        <div class="role-grid">
+            <a href="role-vhs.html" class="role-card" data-region="legend">
+                <div class="role-avatar" role="img" aria-label="VHS Marshal头像" style="background: url('https://oss.talesofai.cn/picture/61df9b58-adc5-403e-95b1-f393281f4448.webp?x-oss-process=image/resize,w_1792,h_2304,m_lfit/watermark,image_ZmVfYXNzZXRzL3dhdGVybWFyay0yNTExMTgtYWkucG5nP3gtb3NzLXByb2Nlc3M9aW1hZ2UvcmVzaXplLHdfMzA1LGhfMTkxLGxpbWl0XzA,g_nw') center/cover no-repeat; border-bottom-color: rgba(196,64,64,0.15);"><div class="role-avatar-overlay"></div></div>
+                <div class="role-card-body">
+                    <h4>VHS Marshal</h4>
+                    <p>传说区 · 众Marshal · 黑客猎人</p>
+                    <div class="role-tags">
+                        <span class="role-tag">927岁</span>
+                        <span class="role-tag">错乱的代码</span>
+                        <span class="role-tag">数据删除</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== 现实区 ===== -->
+    <div class="region-group scroll-reveal" data-region="reality">
+        <div class="region-title">
+            <span class="region-dot" style="background: var(--accent-gold);"></span>
+            现实区
+            <span class="region-count">2 位角色</span>
+        </div>
+        <div class="role-grid">
+            <a href="role-yuanshen.html" class="role-card" data-region="reality">
+                <div class="role-avatar" role="img" aria-label="袁伸头像" style="background: url('https://oss.talesofai.cn/picture/ca5e29fb-ca03-4075-abc6-c6eba1023995.webp?x-oss-process=image/resize,w_2304,m_lfit') center/cover no-repeat; border-bottom-color: rgba(196,154,60,0.15);"><div class="role-avatar-overlay"></div></div>
+                <div class="role-card-body">
+                    <h4>袁伸（亡命之徒）</h4>
+                    <p>现实区 · 绝症 · 原版时间线</p>
+                    <div class="role-tags">
+                        <span class="role-tag">18岁定格</span>
+                        <span class="role-tag">证据收集</span>
+                        <span class="role-tag">向日葵</span>
+                    </div>
+                </div>
+            </a>
+
+            <a href="role-xunuo.html" class="role-card" data-region="reality">
+                <div class="role-avatar" role="img" aria-label="徐诺头像" style="background: url('https://oss.talesofai.cn/picture/9e7aa767-dc77-4775-876b-5d2d789fedeb.webp?x-oss-process=image/resize,w_2304,m_lfit') center/cover no-repeat; border-bottom-color: rgba(201,169,110,0.15);"><div class="role-avatar-overlay"></div></div>
+                <div class="role-card-body">
+                    <h4>徐诺</h4>
+                    <p>现实区 · 绝症 · 原版时间线</p>
+                    <div class="role-tags">
+                        <span class="role-tag">金牌律师</span>
+                        <span class="role-tag">以诺为骨</span>
+                        <span class="role-tag">向日葵</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== 无尽区 ===== -->
+    <div class="region-group scroll-reveal" data-region="endless">
+        <div class="region-title">
+            <span class="region-dot" style="background: #9b6bbf;"></span>
+            无尽区
+            <span class="region-count">1 位角色</span>
+        </div>
+        <div class="role-grid">
+            <a href="role-qinmo.html" class="role-card" data-region="endless">
+                <div class="role-avatar" role="img" aria-label="秦墨头像" style="background: url('https://oss.talesofai.cn/picture/71f3445d-0b04-48f3-96ae-a3fceac218d8.webp?x-oss-process=image/resize,w_2304,m_lfit') center/cover no-repeat; border-bottom-color: rgba(155,107,191,0.15);"><div class="role-avatar-overlay"></div></div>
+                <div class="role-card-body">
+                    <h4>秦墨（无影）</h4>
+                    <p>无尽区 · 被困在无尽轮回的人</p>
+                    <div class="role-tags">
+                        <span class="role-tag">无尽轮回</span>
+                        <span class="role-tag">影刃</span>
+                        <span class="role-tag">EX:影斩</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="page-footer">
+        <a href="index.html">&#8592; 返回首页</a>
+        <a href="index.html#roles">返回角色图鉴 &#8594;</a>
+    </div>
+</div>
+
+<script src="starfield.js"></script>
+<script>
+    // 区域筛选 + 搜索联动
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const regionGroups = document.querySelectorAll('.region-group');
+    const roleCards = document.querySelectorAll('.role-card');
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const noResults = document.getElementById('noResults');
+
+    let activeFilter = 'all';
+    let searchKeyword = '';
+
+    function applyFilters() {
+        const keyword = searchKeyword.toLowerCase().trim();
+        let visibleCount = 0;
+
+        regionGroups.forEach(group => {
+            // 区域筛选
+            const regionMatch = activeFilter === 'all' || group.dataset.region === activeFilter;
+            if (!regionMatch) {
+                group.classList.add('hidden');
+                return;
+            }
+
+            // 搜索筛选：检查该分组下每张卡片
+            const cards = group.querySelectorAll('.role-card');
+            let groupHasVisible = false;
+
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const match = !keyword || text.includes(keyword);
+                card.classList.toggle('hidden', !match);
+                if (match) groupHasVisible = true;
+            });
+
+            group.classList.toggle('hidden', !groupHasVisible);
+            if (groupHasVisible) visibleCount += cards.length;
+        });
+
+        // 无结果提示
+        noResults.classList.toggle('show', visibleCount === 0);
+    }
+
+    // 区域按钮点击
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            activeFilter = this.dataset.filter;
+            applyFilters();
+        });
+    });
+
+    // 搜索输入
+    searchInput.addEventListener('input', function() {
+        searchKeyword = this.value;
+        searchClear.classList.toggle('show', this.value.length > 0);
+        applyFilters();
+    });
+
+    // 清除搜索
+    searchClear.addEventListener('click', function() {
+        searchInput.value = '';
+        searchKeyword = '';
+        this.classList.remove('show');
+        searchInput.focus();
+        applyFilters();
+    });
+
+    // 快捷键：按 / 聚焦搜索框，Esc 清除
+    document.addEventListener('keydown', function(e) {
+        if (e.key === '/' && document.activeElement !== searchInput) {
+            e.preventDefault();
+            searchInput.focus();
+        }
+        if (e.key === 'Escape' && document.activeElement === searchInput) {
+            searchClear.click();
+        }
+    });
+</script>
+
+</body>
+</html>

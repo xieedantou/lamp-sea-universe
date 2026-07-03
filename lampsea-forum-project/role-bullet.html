@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/6de428572e5c4f0aa1d965a941aa2a40.jpg~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=202603291555408639EF2D640FA8DFFFB8&rrcfp=dafada99&x-expires=2090994940&x-signature=cGQBCmonW0ZkJzWy7QTmrE1Ymqc%3D" type="image/png">
+<title>「邪恶弹头」 · 灯海多元宇宙</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        :root {
+            --bg-deep: #06060a;
+            --bg-surface: #0c0c14;
+            --bg-elevated: #12121c;
+            --text-primary: #e8e6e3;
+            --text-secondary: rgba(232,230,227,0.55);
+            --text-muted: rgba(232,230,227,0.3);
+            --accent-blue: #6b8dd6;
+            --accent-blue-dim: rgba(107,141,214,0.15);
+            --accent-gold: #c9a96e;
+            --accent-gold-dim: rgba(201,169,110,0.15);
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-hover: rgba(255,255,255,0.12);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            padding: 0.6rem 1.5rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.88rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.06);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        .role-container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 角色头部横幅 */
+        .role-banner {
+            width: 100%;
+            height: 280px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #0a0a12 0%, #12121c 40%, #1a1a2e 70%, #141428 100%);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: -70px;
+        }
+
+        .role-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 25% 50%, rgba(107,141,214,0.08) 0%, transparent 60%);
+        }
+
+        .role-banner::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 60%;
+            background: linear-gradient(transparent, var(--bg-deep));
+        }
+
+        /* 角色头部 */
+        .role-header {
+            display: flex;
+            align-items: flex-end;
+            gap: 2rem;
+            padding: 0 1.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .role-avatar-big {
+            width: 160px; height: 160px;
+            border-radius: 14px;
+            background: url('https://cdn.luogu.com.cn/upload/image_hosting/1lufc0sl.png') center/cover no-repeat;
+            border: 2px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .role-avatar-big::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(107,141,214,0.25), transparent, rgba(201,169,110,0.15));
+            z-index: -1;
+        }
+
+        .role-title {
+            padding-bottom: 0.3rem;
+        }
+
+        .role-title h1 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.7rem;
+            font-weight: 300;
+            letter-spacing: 0.08em;
+        }
+
+        .role-title .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .role-title .tag {
+            padding: 0.3rem 0.9rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .role-title .tag:hover {
+            background: var(--accent-blue-dim);
+            border-color: rgba(107,141,214,0.25);
+            color: rgba(150,180,230,0.9);
+        }
+
+        /* 核心数据 */
+        .role-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.4rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: var(--bg-elevated);
+            border-color: var(--border-hover);
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            font-weight: 400;
+        }
+
+        .stat-card .stat-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        /* 内容区块 */
+        .role-content {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 2.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .role-content:hover {
+            border-color: var(--border-hover);
+        }
+
+        .role-content h2 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            margin-bottom: 1.2rem;
+            font-weight: 400;
+            padding-bottom: 0.7rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .role-content h2 .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            opacity: 0.6;
+        }
+
+        .role-content p {
+            margin-bottom: 1.3rem;
+            color: var(--text-secondary);
+            font-size: 0.97rem;
+        }
+
+        .role-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .role-quote {
+            font-family: "Noto Serif SC", serif;
+            font-style: italic;
+            color: var(--accent-gold);
+            padding: 1.5rem 1.8rem;
+            margin: 1.5rem 0;
+            font-size: 1.05rem;
+            background: var(--accent-gold-dim);
+            border-radius: 0 12px 12px 0;
+            border-left: 2px solid rgba(201,169,110,0.3);
+            line-height: 2;
+        }
+
+        /* 身份卡片 */
+        .identity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .identity-card {
+            padding: 1.2rem;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .identity-card:hover {
+            background: rgba(255,255,255,0.04);
+            border-color: var(--border-hover);
+        }
+
+        .identity-card .id-name {
+            font-family: "Noto Serif SC", serif;
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .identity-card .id-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        /* 武器卡片 */
+        .weapon-card {
+            display: flex;
+            gap: 1.8rem;
+            padding: 1.8rem;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .weapon-card:hover {
+            background: rgba(255,255,255,0.04);
+            border-color: var(--border-hover);
+        }
+
+        .weapon-icon {
+            width: 64px; height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-blue-dim), rgba(201,169,110,0.08));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+            border: 1px solid rgba(107,141,214,0.12);
+        }
+
+        .weapon-info h4 {
+            font-family: "Noto Serif SC", serif;
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+            font-size: 1.05rem;
+            font-weight: 400;
+        }
+
+        .weapon-info .weapon-tag {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            background: var(--accent-blue-dim);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            margin-bottom: 0.6rem;
+        }
+
+        .weapon-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* 页脚导航 */
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 0;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .page-footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.88rem;
+        }
+
+        .page-footer a:hover {
+            color: var(--text-primary);
+            background: rgba(255,255,255,0.04);
+            border-color: var(--border-hover);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .role-container { padding: 1rem; }
+            .role-banner { height: 200px; margin-bottom: -50px; border-radius: 0; }
+            .role-header { flex-direction: column; align-items: center; text-align: center; padding: 0 1rem; gap: 1.2rem; }
+            .role-avatar-big { width: 130px; height: 130px; }
+            .role-title .tags { justify-content: center; }
+            .role-content { padding: 1.5rem; border-radius: 14px; }
+            .role-stats { grid-template-columns: 1fr 1fr; }
+            .weapon-card { flex-direction: column; gap: 1rem; }
+            .identity-grid { grid-template-columns: 1fr; }
+            .page-footer { flex-direction: column; gap: 1rem; }
+        }
+
+        /* 交错延迟 */
+        .scroll-reveal { transition-delay: 0s; }
+
+        /* 内容区块光晕扫过 */
+        .role-content::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
+            transition: left 0.6s ease;
+            pointer-events: none;
+            border-radius: 18px;
+        }
+        .role-content:hover::after { left: 150%; }
+
+        /* 能力/关系/意象卡片光晕 */
+        .ability-card::after, .relation-card::after, .imagery-card::after, .weapon-card::after, .timeline-item::after, .eye-state::after, .ex-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+            transition: left 0.6s ease;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+        .ability-card:hover::after, .relation-card:hover::after, .imagery-card:hover::after, .weapon-card:hover::after, .timeline-item:hover::after, .eye-state:hover::after, .ex-card:hover::after { left: 150%; }
+    </style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<div class="role-container">
+    <a href="index.html#roles" class="back-btn">&#8592; 返回灯海多元宇宙</a>
+
+    <div class="role-banner"></div>
+
+    <div class="role-header">
+        <div class="role-avatar-big" role="img" aria-label="邪恶弹头像"></div>
+        <div class="role-title">
+            <h1>「邪恶弹头」</h1>
+            <div class="tags">
+                <span class="tag">灯海建立者</span>
+                <span class="tag">多元宇宙记录者</span>
+                <span class="tag">INFP</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 核心数据 -->
+    <div class="role-stats">
+        <div class="stat-card">
+            <div class="stat-label">现实身份</div>
+            <div class="stat-value">普通学生</div>
+            <div class="stat-desc">现实中的创作者</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">左手</div>
+            <div class="stat-value">蓝色代码</div>
+            <div class="stat-desc">左手被代码覆盖</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">核心武器</div>
+            <div class="stat-value">铭世剑</div>
+            <div class="stat-desc">以剑为笔，铭刻万事</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">人格</div>
+            <div class="stat-value">INFP</div>
+            <div class="stat-desc">调停者 · 理想主义者</div>
+        </div>
+    </div>
+
+    <!-- 人物简介 -->
+    <div class="role-content">
+        <h2><span class="dot"></span>人物简介</h2>
+        <p>「邪恶弹头」是灯海多元宇宙的建立者。他在现实中是一名普通学生，在虚拟世界中则拥有高维视角。</p>
+        <p>他从不将创作定义为"创造"，而是"记录"——角色们自己会活，自己会走，自己会做出选择，他只是在一旁把一切写下来。</p>
+        <div class="role-quote">
+            我创造了他们，但他们会干什么，发生了什么事，这些都是他们自己去做的，不是既定的剧本，我只是负责记录下他们的故事与史诗而已。
+        </div>
+    </div>
+
+    <!-- 三个身份 -->
+    <div class="role-content scroll-reveal">
+        <h2><span class="dot"></span>三重面具</h2>
+        <p>「邪恶弹头」在虚拟世界中拥有三个不同的身份，每一个都对应着不同的视角与权限。</p>
+        <div class="identity-grid">
+            <div class="identity-card">
+                <div class="id-name">创作者</div>
+                <div class="id-desc">最高权限。可以塑造世界、设定规则、创造角色。是灯海多元宇宙的源头。</div>
+            </div>
+            <div class="identity-card">
+                <div class="id-name">记录者</div>
+                <div class="id-desc">最常戴的面具。穿梭于各个时间线，记录故事，不干预角色的选择。</div>
+            </div>
+            <div class="identity-card">
+                <div class="id-name">游客</div>
+                <div class="id-desc">轻松游玩。以旁观者的身份体验灯海的世界，不带任何目的。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 核心武器 -->
+    <div class="role-content scroll-reveal">
+        <h2><span class="dot"></span>核心武器 · 铭世剑</h2>
+        <div class="weapon-card">
+            <div class="weapon-icon">&#9876;</div>
+            <div class="weapon-info">
+                <h4>铭世剑</h4>
+                <span class="weapon-tag">以剑为笔，铭刻万事</span>
+                <p>一柄通体幽蓝的长剑。剑身上布满密密麻麻的纹路——那些不是装饰，是文字，是故事，是被铭刻在剑身上的每一个瞬间。每一次挥剑，都会在空气中留下一段文字，被时间线吸收，成为那条时间线记忆的一部分。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 对虚拟世界的理解 -->
+    <div class="role-content scroll-reveal">
+        <h2><span class="dot"></span>对虚拟世界的理解</h2>
+        <div class="role-quote">
+            虚拟世界，这是一个由代码与符号构成的世界，一个充满活力的世界，包含着各种多元宇宙以及各种灵感与想象，但这只是表象。虚拟世界，我更倾向于是与另一个次元的连接，代码与符号将另一个次元的形象与状态表现了出来，我们在这个虚拟世界中创建的各种世界与宇宙，本质上是在另一个次元之中创造，就像创世神与造物主一样，在我们眼中的代码，其实是那个次元的本源。
+        </div>
+        <p>在他看来，真现实与虚拟世界的桥梁是网线，且虚拟世界无法干涉真现实。</p>
+        <p>他认为自己不是神，只是<strong>记得很多人的人</strong>。</p>
+    </div>
+
+    <!-- 性格 -->
+    <div class="role-content scroll-reveal">
+        <h2><span class="dot"></span>性格特征</h2>
+        <p>日常开朗易相处，看似对万事都无所谓，实则内心极度在意，常封闭自己的真实想法；悲伤时会变得沉默寡言、频繁发呆，有着极其矛盾的心理活动。</p>
+        <p>他认为文字表达更能传递心意，却又嫌文字繁琐，偏爱口头的便捷；对待大部分事情，始终保持着认真的态度。</p>
+    </div>
+
+    <div class="page-footer">
+        <a href="index.html#roles">&#8592; 返回角色图鉴</a>
+        <a href="index.html">返回首页 &#8594;</a>
+    </div>
+</div>
+
+<script src="starfield.js"></script>
+<script>
+    // 自动交错延迟
+    document.querySelectorAll('.role-content.scroll-reveal').forEach((el, i) => {
+        el.style.transitionDelay = (i * 0.06) + 's';
+    });
+</script>
+
+</body>
+</html>

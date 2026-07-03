@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/6de428572e5c4f0aa1d965a941aa2a40.jpg~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=202603291555408639EF2D640FA8DFFFB8&rrcfp=dafada99&x-expires=2090994940&x-signature=cGQBCmonW0ZkJzWy7QTmrE1Ymqc%3D" type="image/png">
+<title>帖子详情 - 繁星城</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        :root {
+            --bg-deep: #06060a;
+            --bg-surface: #0c0c14;
+            --bg-elevated: #12121c;
+            --text-primary: #e8e6e3;
+            --text-secondary: rgba(232,230,227,0.55);
+            --text-muted: rgba(232,230,227,0.3);
+            --accent-blue: #6b8dd6;
+            --accent-blue-dim: rgba(107,141,214,0.15);
+            --accent-gold: #c9a96e;
+            --accent-gold-dim: rgba(201,169,110,0.15);
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-hover: rgba(255,255,255,0.12);
+        }
+
+        /* ===== 导航 ===== */
+        nav {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(6,6,10,0.5);
+            backdrop-filter: blur(24px) saturate(1.2);
+            -webkit-backdrop-filter: blur(24px) saturate(1.2);
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2.5rem;
+            z-index: 999;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 2.5rem;
+        }
+
+        nav.scrolled {
+            background: rgba(6,6,10,0.92);
+            padding: 0.6rem 2.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            transition: all 0.35s ease;
+            position: relative;
+            padding: 0.4rem 0;
+        }
+
+        nav a:hover { color: var(--text-primary); }
+        nav a:hover::after { width: 100%; }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            width: 0;
+            height: 1px;
+            background: var(--accent-blue);
+            transition: width 0.3s ease, left 0.3s ease;
+        }
+
+        nav a:hover::after { width: 100%; left: 0; }
+
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 0.9rem; right: 1.5rem;
+            z-index: 1000;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 22px; height: 1.5px;
+            background: var(--text-secondary);
+            margin: 6px 0;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .menu-toggle.active span:nth-child(2) { opacity: 0; }
+        .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        /* ===== 主容器 ===== */
+        .thread-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 6rem 1.5rem 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== 面包屑 ===== */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .breadcrumb a:hover { color: var(--accent-blue); }
+
+        .breadcrumb .sep {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .breadcrumb .current {
+            color: var(--text-secondary);
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ===== 帖子主体 ===== */
+        .thread-main {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .thread-main::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            opacity: 0.4;
+        }
+
+        .thread-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.6rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            line-height: 1.5;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.04em;
+        }
+
+        /* ===== 作者信息栏 ===== */
+        .author-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .author-avatar-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-blue-dim);
+            border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-blue);
+            font-size: 0.9rem;
+            font-family: "Noto Serif SC", serif;
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            min-width: 0;
+        }
+
+        .author-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .author-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .thread-category-tag {
+            display: inline-block;
+            padding: 0.1rem 0.5rem;
+            background: var(--accent-blue-dim);
+            border-radius: 4px;
+            font-size: 0.72rem;
+            color: var(--accent-blue);
+            letter-spacing: 0.04em;
+        }
+
+        /* ===== 帖子正文 ===== */
+        .thread-content {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 2;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ===== 操作栏 ===== */
+        .thread-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--border-subtle);
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            line-height: 1;
+        }
+
+        .action-btn:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .action-btn.liked {
+            color: var(--accent-blue);
+            background: var(--accent-blue-dim);
+            border-color: rgba(107,141,214,0.3);
+        }
+
+        .action-btn .icon {
+            font-size: 0.9rem;
+            line-height: 1;
+        }
+
+        .thread-stats {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .thread-stats span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .thread-admin-bar {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.75rem 0;
+            border-top: 1px solid var(--border-subtle);
+            margin-top: 0.5rem;
+        }
+        .admin-action-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .admin-action-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+        }
+        .admin-action-btn.active {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            background: var(--accent-blue-dim);
+        }
+        .admin-action-btn.delete:hover {
+            border-color: #e06060;
+            color: #e06060;
+        }
+
+        /* ===== 回复区域标题 ===== */
+        .replies-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 0 0.2rem;
+        }
+
+        .replies-header h3 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            letter-spacing: 0.06em;
+        }
+
+        .replies-count {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== 回复列表 ===== */
+        .replies-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .reply-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1.5rem;
+            position: relative;
+            transition: border-color 0.3s ease;
+        }
+
+        .reply-item:hover {
+            border-color: var(--border-hover);
+        }
+
+        .reply-floor {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: "Noto Serif SC", serif;
+        }
+
+        .reply-header {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .reply-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .reply-avatar-placeholder {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent-gold-dim);
+            border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-gold);
+            font-size: 0.75rem;
+            font-family: "Noto Serif SC", serif;
+        }
+
+        .reply-author-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+
+        .reply-author-name {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .reply-time {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .reply-content {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.9;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 0.8rem;
+            padding-left: calc(32px + 0.7rem);
+        }
+
+        .reply-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding-left: calc(32px + 0.7rem);
+        }
+
+        .reply-like-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .reply-like-btn:hover {
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.03);
+            border-color: var(--border-subtle);
+        }
+
+        .reply-like-btn.liked {
+            color: var(--accent-blue);
+            background: var(--accent-blue-dim);
+            border-color: rgba(107,141,214,0.2);
+        }
+
+        /* ===== 回复框 ===== */
+        .reply-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reply-box::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+            opacity: 0.3;
+        }
+
+        .reply-box-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            letter-spacing: 0.04em;
+        }
+
+        .reply-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .reply-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.8rem 1rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        .reply-textarea:focus {
+            outline: none;
+            border-color: rgba(107,141,214,0.4);
+        }
+
+        .reply-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .guest-input-row {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .guest-input {
+            flex: 1;
+            padding: 0.6rem 0.8rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .guest-input:focus {
+            outline: none;
+            border-color: rgba(107,141,214,0.4);
+        }
+
+        .guest-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .reply-submit-row {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .reply-submit-btn {
+            padding: 0.6rem 1.8rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            font-family: inherit;
+            color: var(--accent-blue);
+            background: rgba(107,141,214,0.08);
+            border: 1px solid rgba(107,141,214,0.25);
+        }
+
+        .reply-submit-btn:hover {
+            background: var(--accent-blue-dim);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 20px rgba(107,141,214,0.12);
+        }
+
+        .reply-submit-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* ===== 锁定提示 ===== */
+        .thread-locked-notice {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* ===== 加载状态 ===== */
+        .loading-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-subtle);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-replies {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        /* ===== Toast 提示 ===== */
+        .toast {
+            position: fixed;
+            top: 5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            padding: 0.6rem 1.5rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-hover);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            z-index: 1002;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            backdrop-filter: blur(12px);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== 错误状态 ===== */
+        .error-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .error-state h2 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 0.8rem;
+            font-weight: 400;
+        }
+
+        .error-state p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .error-state a {
+            display: inline-block;
+            padding: 0.6rem 1.5rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--accent-blue);
+            background: rgba(107,141,214,0.08);
+            border: 1px solid rgba(107,141,214,0.25);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .error-state a:hover {
+            background: var(--accent-blue-dim);
+            border-color: var(--accent-blue);
+        }
+
+        /* ===== 认证模态框 ===== */
+        .auth-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .auth-modal-overlay.active {
+            display: flex;
+        }
+
+        .auth-modal {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+            animation: authModalIn 0.3s ease;
+        }
+
+        @keyframes authModalIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .auth-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+
+        .auth-modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .auth-modal-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            letter-spacing: 0.06em;
+        }
+
+        .auth-form-group {
+            margin-bottom: 1rem;
+        }
+
+        .auth-form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+            letter-spacing: 0.04em;
+        }
+
+        .auth-form-group input {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .auth-form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .auth-form-group input:focus {
+            border-color: rgba(107,141,214,0.5);
+            box-shadow: 0 0 0 3px var(--accent-blue-dim);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent-blue);
+            color: #fff;
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.06em;
+            margin-top: 0.5rem;
+        }
+
+        .auth-btn:hover {
+            background: #5a7cc5;
+            box-shadow: 0 0 24px rgba(107,141,214,0.3);
+        }
+
+        .auth-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .auth-switch a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .auth-switch a:hover {
+            color: #8aa8e0;
+            text-decoration: underline;
+        }
+
+        .auth-error {
+            background: rgba(224,122,95,0.12);
+            border: 1px solid rgba(224,122,95,0.3);
+            border-radius: 8px;
+            padding: 0.6rem 0.9rem;
+            color: #e07a5f;
+            font-size: 0.82rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .auth-error.show {
+            display: block;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        /* ===== 导航栏用户区域 ===== */
+        .user-menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .user-avatar-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            background: var(--accent-blue-dim);
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+            font-family: "Noto Serif SC", serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .user-avatar-btn:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 0 12px rgba(107,141,214,0.2);
+        }
+
+        .user-avatar-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            min-width: 160px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            display: none;
+            overflow: hidden;
+            z-index: 1001;
+        }
+
+        .user-dropdown.active {
+            display: block;
+            animation: authModalIn 0.2s ease;
+        }
+
+        .user-dropdown-item {
+            display: block;
+            width: 100%;
+            padding: 0.6rem 1rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-dropdown-item:hover {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        .user-dropdown-item.logout {
+            border-top: 1px solid var(--border-subtle);
+            color: #e07a5f;
+        }
+
+        .user-dropdown-item.logout:hover {
+            background: rgba(224,122,95,0.08);
+        }
+
+        .nav-auth-btns {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-auth-btns .auth-nav-btn {
+            padding: 0.35rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.04em;
+            text-decoration: none;
+        }
+
+        .nav-auth-btns .auth-nav-btn.login {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .nav-auth-btns .auth-nav-btn.login:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-auth-btns .auth-nav-btn.register {
+            background: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+            color: #fff;
+        }
+
+        .nav-auth-btns .auth-nav-btn.register:hover {
+            background: #5a7cc5;
+            box-shadow: 0 0 16px rgba(107,141,214,0.25);
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            nav {
+                gap: 0; padding: 0;
+                flex-direction: column;
+                background: rgba(6,6,10,0.97);
+                height: 0; overflow: hidden;
+                transition: height 0.4s ease;
+            }
+            nav.open { height: auto; padding: 1rem; gap: 1.2rem; }
+            .nav-left, .nav-right {
+                flex-direction: column;
+                gap: 1.2rem;
+                width: 100%;
+            }
+            nav a { font-size: 0.95rem; padding: 0.4rem 0; }
+            .menu-toggle { display: block; }
+
+            .thread-container {
+                padding: 5rem 1rem 2rem;
+            }
+
+            .thread-title {
+                font-size: 1.3rem;
+            }
+
+            .thread-main {
+                padding: 1.2rem;
+                border-radius: 12px;
+            }
+
+            .thread-content {
+                font-size: 0.9rem;
+            }
+
+            .thread-stats {
+                margin-left: 0;
+                width: 100%;
+                justify-content: flex-start;
+                margin-top: 0.5rem;
+            }
+
+            .reply-item {
+                padding: 1rem;
+                border-radius: 10px;
+            }
+
+            .reply-content,
+            .reply-actions {
+                padding-left: 0;
+            }
+
+            .reply-header {
+                flex-wrap: wrap;
+            }
+
+            .guest-input-row {
+                flex-direction: column;
+            }
+
+            .breadcrumb .current {
+                max-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<button class="menu-toggle" id="menuToggle" aria-label="菜单">
+    <span></span><span></span><span></span>
+</button>
+
+<nav id="navbar" aria-label="主导航">
+    <div class="nav-left">
+        <a href="index.html">首页</a>
+        <a href="world.html">世界观</a>
+        <a href="roles.html">角色图鉴</a>
+        <a href="forum.html">繁星城</a>
+    </div>
+    <div class="nav-right" id="navUserArea">
+        <!-- JS 动态填充 -->
+    </div>
+</nav>
+
+<!-- Toast 提示 -->
+<div class="toast" id="toast"></div>
+
+<!-- 主容器 -->
+<div class="thread-container" id="threadContainer">
+
+    <!-- 加载状态 -->
+    <div class="loading-state" id="loadingState">
+        <div class="loading-spinner"></div>
+        <p>正在加载帖子...</p>
+    </div>
+
+    <!-- 错误状态 -->
+    <div class="error-state" id="errorState" style="display:none;">
+        <h2>帖子不存在</h2>
+        <p id="errorMessage">无法加载该帖子，请检查链接是否正确。</p>
+        <a href="forum.html">返回论坛</a>
+    </div>
+
+    <!-- 帖子内容（动态渲染） -->
+    <div id="threadContent" style="display:none;"></div>
+
+</div>
+
+<!-- 认证模态框 -->
+<div class="auth-modal-overlay" id="authModalOverlay">
+    <div class="auth-modal">
+        <button class="auth-modal-close" onclick="closeAuthModal()">&times;</button>
+
+        <!-- 登录表单 -->
+        <div class="auth-form active" id="authLoginForm">
+            <div class="auth-modal-title">登录</div>
+            <div class="auth-error" id="loginError"></div>
+            <div class="auth-form-group">
+                <label>用户名 / 邮箱</label>
+                <input type="text" id="loginUsername" placeholder="请输入用户名或邮箱" autocomplete="username">
+            </div>
+            <div class="auth-form-group">
+                <label>密码</label>
+                <input type="password" id="loginPassword" placeholder="请输入密码" autocomplete="current-password">
+            </div>
+            <button class="auth-btn" id="loginBtn" onclick="handleLogin()">登录</button>
+            <div class="auth-switch">
+                还没有账号？<a onclick="switchAuthForm('register')">立即注册</a>
+                &nbsp;|&nbsp;
+                <a onclick="switchAuthForm('reset')">忘记密码</a>
+            </div>
+        </div>
+
+        <!-- 注册表单 -->
+        <div class="auth-form" id="authRegisterForm">
+            <div class="auth-modal-title">注册</div>
+            <div class="auth-error" id="registerError"></div>
+            <div class="auth-form-group">
+                <label>用户名</label>
+                <input type="text" id="registerUsername" placeholder="请输入用户名" autocomplete="username">
+            </div>
+            <div class="auth-form-group">
+                <label>邮箱</label>
+                <input type="email" id="registerEmail" placeholder="请输入邮箱" autocomplete="email">
+            </div>
+            <div class="auth-form-group">
+                <label>密码</label>
+                <input type="password" id="registerPassword" placeholder="请输入密码（至少6位）" autocomplete="new-password">
+            </div>
+            <div class="auth-form-group">
+                <label>确认密码</label>
+                <input type="password" id="registerConfirm" placeholder="请再次输入密码" autocomplete="new-password">
+            </div>
+            <button class="auth-btn" id="registerBtn" onclick="handleRegister()">注册</button>
+            <div class="auth-switch">
+                已有账号？<a onclick="switchAuthForm('login')">去登录</a>
+            </div>
+        </div>
+
+        <!-- 密码重置表单 -->
+        <div class="auth-form" id="authResetForm">
+            <div class="auth-modal-title">重置密码</div>
+            <div class="auth-error" id="resetError"></div>
+            <div class="auth-form-group">
+                <label>邮箱</label>
+                <input type="email" id="resetEmail" placeholder="请输入注册时使用的邮箱" autocomplete="email">
+            </div>
+            <button class="auth-btn" id="resetBtn" onclick="handleReset()">发送重置链接</button>
+            <div class="auth-switch">
+                <a onclick="switchAuthForm('login')">返回登录</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="starfield.js"></script>
+<script>
+(function() {
+    'use strict';
+
+    // ===== 工具函数 =====
+
+    // 相对时间格式化
+    function formatTime(dateStr) {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        const now = new Date();
+        const diff = Math.floor((now - date) / 1000);
+
+        if (diff < 60) return '刚刚';
+        if (diff < 3600) return Math.floor(diff / 60) + '分钟前';
+        if (diff < 86400) return Math.floor(diff / 3600) + '小时前';
+        if (diff < 2592000) return Math.floor(diff / 86400) + '天前';
+
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        const h = String(date.getHours()).padStart(2, '0');
+        const min = String(date.getMinutes()).padStart(2, '0');
+        return y + '-' + m + '-' + d + ' ' + h + ':' + min;
+    }
+
+    // 获取用户唯一标识（用于点赞）
+    function getUserId() {
+        const user = getUser();
+        if (user && user.id) return user.id;
+        if (user && user.userId) return user.userId;
+        // 如果没有用户ID，使用昵称的简单hash作为临时标识
+        let tempId = localStorage.getItem('lampsea_temp_id');
+        if (!tempId) {
+            tempId = 'guest_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+            localStorage.setItem('lampsea_temp_id', tempId);
+        }
+        return tempId;
+    }
+
+    // Toast 提示
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // 生成头像占位符HTML
+    function avatarHTML(name, avatarUrl, size) {
+        const px = size || 40;
+        if (avatarUrl) {
+            return '<img class="author-avatar" src="' + escapeHtml(avatarUrl) + '" alt="' + escapeHtml(name) + '" style="width:' + px + 'px;height:' + px + 'px;">';
+        }
+        const initial = (name || '?').charAt(0).toUpperCase();
+        return '<div class="author-avatar-placeholder" style="width:' + px + 'px;height:' + px + 'px;font-size:' + (px * 0.4) + 'px;">' + escapeHtml(initial) + '</div>';
+    }
+
+    function replyAvatarHTML(name, avatarUrl) {
+        if (avatarUrl) {
+            return '<img class="reply-avatar" src="' + escapeHtml(avatarUrl) + '" alt="' + escapeHtml(name) + '">';
+        }
+        const initial = (name || '?').charAt(0).toUpperCase();
+        return '<div class="reply-avatar-placeholder">' + escapeHtml(initial) + '</div>';
+    }
+
+    // HTML转义
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ===== 分类名称映射 =====
+    const categoryNames = {
+        'general': '综合讨论',
+        'story': '故事创作',
+        'world': '世界观',
+        'role': '角色讨论',
+        'feedback': '建议反馈',
+        'offtopic': '闲聊灌水'
+    };
+
+    function getCategoryName(cat) {
+        return categoryNames[cat] || cat || '未分类';
+    }
+
+    // ===== 状态 =====
+    let currentThread = null;
+    let currentReplies = [];
+    let currentUser = null;
+
+    // ===== 认证相关 =====
+
+    // 获取认证 token
+    function getAuthToken() {
+        try {
+            return localStorage.getItem('lampsea_token') || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    // 获取用户信息（兼容旧数据和新认证系统）
+    function getUser() {
+        if (currentUser) return currentUser;
+        try {
+            const raw = localStorage.getItem('lampsea_user');
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+    }
+
+    // 初始化认证状态
+    function initAuth() {
+        // 尝试从 localStorage 恢复用户
+        // 兼容两种格式：forum.html 用 lampsea_auth，forum-thread.html 用 lampsea_user
+        try {
+            const auth = localStorage.getItem('lampsea_auth');
+            if (auth) {
+                const { user } = JSON.parse(auth);
+                if (user) {
+                    currentUser = user;
+                    // 同步到 lampsea_user 格式
+                    localStorage.setItem('lampsea_user', JSON.stringify(user));
+                    if (user.token) localStorage.setItem('lampsea_token', user.token);
+                }
+            } else {
+                const raw = localStorage.getItem('lampsea_user');
+                if (raw) currentUser = JSON.parse(raw);
+            }
+        } catch (e) {
+            currentUser = null;
+        }
+        updateAuthUI();
+    }
+
+    // 更新导航栏用户区域 UI
+    function updateAuthUI() {
+        const navUserArea = document.getElementById('navUserArea');
+        if (!navUserArea) return;
+
+        if (currentUser && currentUser.nickname) {
+            const initial = currentUser.nickname.charAt(0).toUpperCase();
+            const avatarContent = currentUser.avatar
+                ? '<img src="' + escapeHtml(currentUser.avatar) + '" alt="' + escapeHtml(currentUser.nickname) + '">'
+                : escapeHtml(initial);
+            navUserArea.innerHTML =
+                '<a href="forum.html" class="btn-post" style="background:var(--accent-blue);color:#fff;border:none;padding:0.4rem 1rem;border-radius:6px;font-size:0.85rem;text-decoration:none;margin-right:0.8rem;transition:all 0.3s;white-space:nowrap;">&#9998; 发帖</a>' +
+                '<div class="user-menu">' +
+                    '<button class="user-avatar-btn" onclick="toggleUserMenu()" title="' + escapeHtml(currentUser.nickname) + '">' +
+                        avatarContent +
+                    '</button>' +
+                    '<div class="user-dropdown" id="userDropdown">' +
+                        '<button class="user-dropdown-item" onclick="toggleUserMenu()">' + escapeHtml(currentUser.nickname) + '</button>' +
+                        (currentUser.role === 'admin' || currentUser.role === 'owner' ? '<button class="user-dropdown-item" onclick="window.location.href=\'admin.html\'">管理后台</button>' : '') +
+                        '<button class="user-dropdown-item logout" onclick="handleLogout()">退出登录</button>' +
+                    '</div>' +
+                '</div>';
+        } else {
+            navUserArea.innerHTML =
+                '<div class="nav-auth-btns">' +
+                    '<button class="auth-nav-btn login" onclick="openAuthModal(\'login\')">登录</button>' +
+                    '<button class="auth-nav-btn register" onclick="openAuthModal(\'register\')">注册</button>' +
+                '</div>';
+        }
+    }
+
+    // 切换用户下拉菜单
+    window.toggleUserMenu = function() {
+        const dropdown = document.getElementById('userDropdown');
+        if (dropdown) {
+            dropdown.classList.toggle('active');
+        }
+    };
+
+    // 点击页面其他地方关闭下拉菜单
+    document.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('userDropdown');
+        if (dropdown && dropdown.classList.contains('active')) {
+            if (!e.target.closest('.user-menu')) {
+                dropdown.classList.remove('active');
+            }
+        }
+    });
+
+    // 打开认证模态框
+    window.openAuthModal = function(form) {
+        form = form || 'login';
+        document.getElementById('authModalOverlay').classList.add('active');
+        switchAuthForm(form);
+    };
+
+    // 关闭认证模态框
+    window.closeAuthModal = function() {
+        document.getElementById('authModalOverlay').classList.remove('active');
+        // 清除错误信息
+        var errors = document.querySelectorAll('.auth-error');
+        errors.forEach(function(el) { el.classList.remove('show'); el.textContent = ''; });
+    };
+
+    // 切换认证表单
+    window.switchAuthForm = function(form) {
+        var forms = document.querySelectorAll('.auth-form');
+        forms.forEach(function(f) { f.classList.remove('active'); });
+        var errors = document.querySelectorAll('.auth-error');
+        errors.forEach(function(el) { el.classList.remove('show'); el.textContent = ''; });
+
+        if (form === 'login') {
+            document.getElementById('authLoginForm').classList.add('active');
+        } else if (form === 'register') {
+            document.getElementById('authRegisterForm').classList.add('active');
+        } else if (form === 'reset') {
+            document.getElementById('authResetForm').classList.add('active');
+        }
+    };
+
+    // 显示认证错误
+    function showAuthError(formType, msg) {
+        var errorEl;
+        if (formType === 'login') errorEl = document.getElementById('loginError');
+        else if (formType === 'register') errorEl = document.getElementById('registerError');
+        else if (formType === 'reset') errorEl = document.getElementById('resetError');
+        if (errorEl) {
+            errorEl.textContent = msg;
+            errorEl.classList.add('show');
+        }
+    }
+
+    // 处理登录
+    window.handleLogin = function() {
+        var username = document.getElementById('loginUsername').value.trim();
+        var password = document.getElementById('loginPassword').value;
+        var btn = document.getElementById('loginBtn');
+
+        if (!username || !password) {
+            showAuthError('login', '请输入用户名和密码');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '登录中...';
+
+        fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ username: username, password: password })
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then(function(data) {
+            if (data.error) throw new Error(data.error);
+            // 保存用户信息和 token
+            currentUser = data.user || { nickname: username, id: data.userId };
+            if (data.token) localStorage.setItem('lampsea_token', data.token);
+            localStorage.setItem('lampsea_user', JSON.stringify(currentUser));
+            updateAuthUI();
+            closeAuthModal();
+            showToast('登录成功');
+            // 如果帖子已加载，重新渲染以更新回复框
+            if (currentThread) renderThread(currentThread, currentReplies);
+        })
+        .catch(function(err) {
+            showAuthError('login', err.message || '登录失败');
+            btn.disabled = false;
+            btn.textContent = '登录';
+        });
+    };
+
+    // 处理注册
+    window.handleRegister = function() {
+        var username = document.getElementById('registerUsername').value.trim();
+        var email = document.getElementById('registerEmail').value.trim();
+        var password = document.getElementById('registerPassword').value;
+        var confirm = document.getElementById('registerConfirm').value;
+        var btn = document.getElementById('registerBtn');
+
+        if (!username || !email || !password) {
+            showAuthError('register', '请填写所有必填项');
+            return;
+        }
+        if (password.length < 6) {
+            showAuthError('register', '密码至少需要6位');
+            return;
+        }
+        if (password !== confirm) {
+            showAuthError('register', '两次输入的密码不一致');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '注册中...';
+
+        fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ username: username, email: email, password: password })
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then(function(data) {
+            if (data.error) throw new Error(data.error);
+            // 注册成功后自动登录
+            currentUser = data.user || { nickname: username, id: data.userId };
+            if (data.token) localStorage.setItem('lampsea_token', data.token);
+            localStorage.setItem('lampsea_user', JSON.stringify(currentUser));
+            updateAuthUI();
+            closeAuthModal();
+            showToast('注册成功');
+            if (currentThread) renderThread(currentThread, currentReplies);
+        })
+        .catch(function(err) {
+            showAuthError('register', err.message || '注册失败');
+            btn.disabled = false;
+            btn.textContent = '注册';
+        });
+    };
+
+    // 处理密码重置
+    window.handleReset = function() {
+        var email = document.getElementById('resetEmail').value.trim();
+        var btn = document.getElementById('resetBtn');
+
+        if (!email) {
+            showAuthError('reset', '请输入邮箱');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '发送中...';
+
+        fetch('/api/auth/resetPassword', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ email: email })
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then(function(data) {
+            if (data.error) throw new Error(data.error);
+            showToast('重置链接已发送到邮箱');
+            closeAuthModal();
+        })
+        .catch(function(err) {
+            showAuthError('reset', err.message || '发送失败');
+            btn.disabled = false;
+            btn.textContent = '发送重置链接';
+        });
+    };
+
+    // 处理退出登录
+    window.handleLogout = function() {
+        currentUser = null;
+        localStorage.removeItem('lampsea_user');
+        localStorage.removeItem('lampsea_token');
+        updateAuthUI();
+        toggleUserMenu();
+        showToast('已退出登录');
+        if (currentThread) renderThread(currentThread, currentReplies);
+    };
+
+    // 点击遮罩关闭认证模态框
+    document.getElementById('authModalOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closeAuthModal();
+    });
+
+    // ESC 关闭认证模态框
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeAuthModal();
+        }
+    });
+
+    // ===== 渲染帖子 =====
+    function renderThread(thread, replies) {
+        currentThread = thread;
+        currentReplies = replies || [];
+        const user = getUser();
+        const userId = getUserId();
+
+        // 动态设置页面标题
+        document.title = thread.title + ' - 繁星城';
+
+        const isLiked = thread.likes && thread.likes.indexOf(userId) !== -1;
+
+        let html = '';
+
+        // 面包屑
+        html += '<div class="breadcrumb">';
+        html += '<a href="forum.html">论坛</a>';
+        html += '<span class="sep">&#8250;</span>';
+        html += '<a href="forum.html?category=' + escapeHtml(thread.category) + '">' + escapeHtml(getCategoryName(thread.category)) + '</a>';
+        html += '<span class="sep">&#8250;</span>';
+        html += '<span class="current">' + escapeHtml(thread.title) + '</span>';
+        html += '</div>';
+
+        // 帖子主体
+        html += '<div class="thread-main">';
+
+        // 标题
+        html += '<h1 class="thread-title">' + escapeHtml(thread.title) + '</h1>';
+
+        // 作者信息栏
+        html += '<div class="author-bar">';
+        html += avatarHTML(thread.author, thread.avatar, 40);
+        html += '<div class="author-info">';
+        html += '<span class="author-name">' + escapeHtml(thread.author) + '</span>';
+        html += '<div class="author-meta">';
+        html += '<span>' + formatTime(thread.createdAt) + '</span>';
+        html += '<span class="thread-category-tag">' + escapeHtml(getCategoryName(thread.category)) + '</span>';
+        html += '</div>';
+        html += '</div>';
+        html += '</div>';
+
+        // 正文
+        html += '<div class="thread-content">' + escapeHtml(thread.content) + '</div>';
+
+        // 操作栏
+        html += '<div class="thread-actions">';
+        html += '<button class="action-btn' + (isLiked ? ' liked' : '') + '" onclick="toggleLike(\'' + escapeHtml(thread._id) + '\', \'thread\', this)">';
+        html += '<span class="icon">' + (isLiked ? '&#9829;' : '&#9825;') + '</span>';
+        html += '<span class="like-count">' + (thread.likes_count || 0) + '</span>';
+        html += '</button>';
+        html += '<button class="action-btn" onclick="shareThread()">';
+        html += '<span class="icon">&#8689;</span>';
+        html += '<span>分享</span>';
+        html += '</button>';
+        html += '<div class="thread-stats">';
+        html += '<span>&#128065; ' + (thread.viewCount || 0) + ' 浏览</span>';
+        html += '<span>&#128172; ' + (thread.replyCount || 0) + ' 回复</span>';
+        html += '</div>';
+        html += '</div>';
+
+        // 管理员/作者操作栏
+        const canManage = currentUser && (currentUser.role === 'admin' || currentUser.role === 'owner');
+        const isAuthor = currentUser && currentUser.userId === thread.authorId;
+        if (canManage || isAuthor) {
+            html += '<div class="thread-admin-bar">';
+            if (canManage) {
+                html += '<button class="admin-action-btn ' + (thread.pinned ? 'active' : '') + '" onclick="adminPinThread(' + (!thread.pinned) + ')">' + (thread.pinned ? '取消置顶' : '置顶') + '</button>';
+                html += '<button class="admin-action-btn ' + (thread.locked ? 'active' : '') + '" onclick="adminLockThread(' + (!thread.locked) + ')">' + (thread.locked ? '解锁' : '锁定') + '</button>';
+            }
+            html += '<button class="admin-action-btn delete" onclick="adminDeleteThread()">删除帖子</button>';
+            html += '</div>';
+        }
+
+        html += '</div>'; // .thread-main
+
+        // 回复区域标题
+        html += '<div class="replies-header">';
+        html += '<h3>回复</h3>';
+        html += '<span class="replies-count">共 ' + currentReplies.length + ' 条</span>';
+        html += '</div>';
+
+        // 回复列表
+        html += '<div class="replies-list" id="repliesList">';
+        if (currentReplies.length === 0) {
+            html += '<div class="empty-replies">暂无回复，来说两句吧</div>';
+        } else {
+            currentReplies.forEach(function(reply, index) {
+                const rLiked = reply.likes && reply.likes.indexOf(userId) !== -1;
+                html += '<div class="reply-item">';
+                html += '<span class="reply-floor">#' + (index + 1) + '</span>';
+                html += '<div class="reply-header">';
+                html += replyAvatarHTML(reply.author, reply.avatar);
+                html += '<div class="reply-author-info">';
+                html += '<span class="reply-author-name">' + escapeHtml(reply.author) + '</span>';
+                html += '<span class="reply-time">' + formatTime(reply.createdAt) + '</span>';
+                html += '</div>';
+                html += '</div>';
+                html += '<div class="reply-content">' + escapeHtml(reply.content) + '</div>';
+                html += '<div class="reply-actions">';
+                html += '<button class="reply-like-btn' + (rLiked ? ' liked' : '') + '" onclick="toggleLike(\'' + escapeHtml(reply._id) + '\', \'reply\', this)">';
+                html += '<span>' + (rLiked ? '&#9829;' : '&#9825;') + '</span>';
+                html += '<span class="like-count">' + (reply.likes_count || 0) + '</span>';
+                html += '</button>';
+                html += '</div>';
+                html += '</div>';
+            });
+        }
+        html += '</div>';
+
+        // 回复框
+        if (!thread.locked) {
+            html += '<div class="reply-box">';
+            html += '<div class="reply-box-title">发表回复</div>';
+            html += '<div class="reply-form">';
+            html += '<textarea class="reply-textarea" id="replyContent" placeholder="写下你的回复..." maxlength="2000"></textarea>';
+            html += '<div class="reply-submit-row">';
+            html += '<button class="reply-submit-btn" id="submitReplyBtn" onclick="submitReply()">发表回复</button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+        } else {
+            html += '<div class="thread-locked-notice">该帖子已锁定，无法回复</div>';
+        }
+
+        document.getElementById('threadContent').innerHTML = html;
+        document.getElementById('threadContent').style.display = 'block';
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('errorState').style.display = 'none';
+    }
+
+    // ===== 加载帖子 =====
+    function loadThread() {
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+
+        if (!id) {
+            showError('缺少帖子ID，请检查链接是否正确。');
+            return;
+        }
+
+        fetch('/api/forum/getThread?id=' + encodeURIComponent(id))
+            .then(function(res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
+            .then(function(data) {
+                if (data.error) throw new Error(data.error);
+                renderThread(data.thread, data.replies);
+            })
+            .catch(function(err) {
+                console.error('加载帖子失败:', err);
+                showError('加载帖子失败: ' + err.message);
+            });
+    }
+
+    function showError(msg) {
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('errorState').style.display = 'block';
+        document.getElementById('errorMessage').textContent = msg;
+    }
+
+    // ===== 提交回复 =====
+    window.submitReply = function() {
+        const content = document.getElementById('replyContent').value.trim();
+        if (!content) {
+            showToast('请输入回复内容');
+            return;
+        }
+
+        // 未登录则打开登录模态框
+        if (!currentUser) {
+            openAuthModal('login');
+            showToast('请先登录后再回复');
+            return;
+        }
+
+        const token = getAuthToken();
+        const author = currentUser.nickname || currentUser.name || '匿名灯友';
+        const authorId = currentUser.id || currentUser.userId || '';
+        const avatar = currentUser.avatar || '';
+
+        const btn = document.getElementById('submitReplyBtn');
+        btn.disabled = true;
+        btn.textContent = '发送中...';
+
+        const headers = { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        fetch('/api/forum/createReply', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({
+                threadId: currentThread._id,
+                content: content,
+                author: author,
+                authorId: authorId,
+                avatar: avatar
+            })
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then(function(data) {
+            if (data.error) throw new Error(data.error);
+
+            // 添加新回复到列表
+            const newReply = data.reply;
+            newReply.likes_count = 0;
+            currentReplies.push(newReply);
+
+            // 重新渲染回复列表
+            const repliesList = document.getElementById('repliesList');
+            if (repliesList) {
+                const userId = getUserId();
+                const index = currentReplies.length;
+                let replyHtml = '';
+                replyHtml += '<div class="reply-item" style="animation: fadeInUp 0.4s ease forwards;">';
+                replyHtml += '<span class="reply-floor">#' + index + '</span>';
+                replyHtml += '<div class="reply-header">';
+                replyHtml += replyAvatarHTML(newReply.author, newReply.avatar);
+                replyHtml += '<div class="reply-author-info">';
+                replyHtml += '<span class="reply-author-name">' + escapeHtml(newReply.author) + '</span>';
+                replyHtml += '<span class="reply-time">' + formatTime(newReply.createdAt) + '</span>';
+                replyHtml += '</div>';
+                replyHtml += '</div>';
+                replyHtml += '<div class="reply-content">' + escapeHtml(newReply.content) + '</div>';
+                replyHtml += '<div class="reply-actions">';
+                replyHtml += '<button class="reply-like-btn" onclick="toggleLike(\'' + escapeHtml(newReply._id) + '\', \'reply\', this)">';
+                replyHtml += '<span>&#9825;</span>';
+                replyHtml += '<span class="like-count">0</span>';
+                replyHtml += '</button>';
+                replyHtml += '</div>';
+                replyHtml += '</div>';
+
+                // 移除空状态提示
+                const emptyEl = repliesList.querySelector('.empty-replies');
+                if (emptyEl) emptyEl.remove();
+
+                repliesList.insertAdjacentHTML('beforeend', replyHtml);
+            }
+
+            // 更新回复计数
+            const countEl = document.querySelector('.replies-count');
+            if (countEl) countEl.textContent = '共 ' + currentReplies.length + ' 条';
+
+            // 清空输入
+            document.getElementById('replyContent').value = '';
+            btn.disabled = false;
+            btn.textContent = '发表回复';
+            showToast('回复成功');
+
+            // 滚动到新回复
+            const lastReply = document.querySelector('.replies-list .reply-item:last-child');
+            if (lastReply) lastReply.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+        .catch(function(err) {
+            console.error('回复失败:', err);
+            btn.disabled = false;
+            btn.textContent = '发表回复';
+            showToast('回复失败: ' + err.message);
+        });
+    };
+
+    // ===== 点赞/取消 =====
+    window.toggleLike = function(targetId, targetType, btnEl) {
+        const token = getAuthToken();
+
+        // 未登录则打开登录模态框
+        if (!token && !currentUser) {
+            openAuthModal('login');
+            showToast('请先登录后再点赞');
+            return;
+        }
+
+        const userId = getUserId();
+
+        const headers = { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        fetch('/api/forum/toggleLike', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({
+                targetId: targetId,
+                targetType: targetType,
+                userId: userId
+            })
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then(function(data) {
+            if (data.error) throw new Error(data.error);
+
+            // 更新按钮状态
+            const countEl = btnEl.querySelector('.like-count');
+            const iconEl = btnEl.querySelector('.icon') || btnEl.querySelector('span:first-child');
+
+            if (data.liked) {
+                btnEl.classList.add('liked');
+                if (iconEl) iconEl.innerHTML = '&#9829;';
+            } else {
+                btnEl.classList.remove('liked');
+                if (iconEl) iconEl.innerHTML = '&#9825;';
+            }
+            if (countEl) countEl.textContent = data.likes_count;
+        })
+        .catch(function(err) {
+            console.error('点赞操作失败:', err);
+            showToast('操作失败: ' + err.message);
+        });
+    };
+
+    // ===== 分享 =====
+    window.shareThread = function() {
+        if (navigator.share) {
+            navigator.share({
+                title: currentThread ? currentThread.title : document.title,
+                url: window.location.href
+            }).catch(function() {});
+        } else {
+            // 复制链接到剪贴板
+            navigator.clipboard.writeText(window.location.href).then(function() {
+                showToast('链接已复制到剪贴板');
+            }).catch(function() {
+                showToast('分享失败，请手动复制链接');
+            });
+        }
+    };
+
+    // ===== 导航交互 =====
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', function() {
+        navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    const menuToggle = document.getElementById('menuToggle');
+    menuToggle.addEventListener('click', function() {
+        menuToggle.classList.toggle('active');
+        navbar.classList.toggle('open');
+    });
+    navbar.querySelectorAll('a').forEach(function(a) {
+        a.addEventListener('click', function() {
+            menuToggle.classList.remove('active');
+            navbar.classList.remove('open');
+        });
+    });
+
+    async function adminDeleteThread() {
+        if (!confirm('确定要删除此帖子吗？')) return;
+        try {
+            const res = await fetch('/api/admin/deleteThread?id=' + threadId, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + getAuthToken(), 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await res.json();
+            if (!data.error) {
+                showToast('帖子已删除', 'success');
+                setTimeout(() => window.location.href = 'forum.html', 1000);
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch {
+            showToast('操作失败', 'error');
+        }
+    }
+
+    async function adminPinThread(pinned) {
+        try {
+            const res = await fetch('/api/admin/pinThread', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getAuthToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ id: threadId, pinned })
+            });
+            const data = await res.json();
+            if (!data.error) {
+                showToast(data.message, 'success');
+                loadThread();
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch {
+            showToast('操作失败', 'error');
+        }
+    }
+
+    async function adminLockThread(locked) {
+        try {
+            const res = await fetch('/api/admin/lockThread', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getAuthToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ id: threadId, locked })
+            });
+            const data = await res.json();
+            if (!data.error) {
+                showToast(data.message, 'success');
+                loadThread();
+            } else {
+                showToast(data.error, 'error');
+            }
+        } catch {
+            showToast('操作失败', 'error');
+        }
+    }
+
+    // ===== 页面初始化 =====
+    initAuth();
+    loadThread();
+
+})();
+</script>
+
+</body>
+</html>

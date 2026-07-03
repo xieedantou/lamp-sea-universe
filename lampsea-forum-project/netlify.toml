@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+  command = "echo 'Static site ready'"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/auth/*"
+  status = 200
+  force = true

@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/6de428572e5c4f0aa1d965a941aa2a40.jpg~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=202603291555408639EF2D640FA8DFFFB8&rrcfp=dafada99&x-expires=2090994940&x-signature=cGQBCmonW0ZkJzWy7QTmrE1Ymqc%3D" type="image/png">
+<title>账号管理 · 繁星城</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        :root {
+            --bg-deep: #06060a;
+            --bg-surface: #0c0c14;
+            --bg-elevated: #12121c;
+            --text-primary: #e8e6e3;
+            --text-secondary: rgba(232,230,227,0.55);
+            --text-muted: rgba(232,230,227,0.3);
+            --accent-blue: #6b8dd6;
+            --accent-blue-dim: rgba(107,141,214,0.15);
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-hover: rgba(255,255,255,0.12);
+        }
+
+        /* ===== 导航栏 ===== */
+        .forum-nav {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(6,6,10,0.5);
+            backdrop-filter: blur(24px) saturate(1.2);
+            -webkit-backdrop-filter: blur(24px) saturate(1.2);
+            padding: 0 2rem;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 999;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .forum-nav.scrolled {
+            background: rgba(6,6,10,0.92);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .nav-logo {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.8rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            transition: color 0.3s ease;
+            position: relative;
+            padding: 0.4rem 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 1px;
+            background: var(--accent-blue);
+            transition: width 0.35s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .nav-nickname {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-post {
+            background: var(--accent-blue);
+            color: #fff;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-family: "Noto Sans SC", sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-post:hover {
+            background: #5a7cc5;
+            box-shadow: 0 0 20px rgba(107,141,214,0.3);
+        }
+
+        /* 汉堡菜单 */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 1000;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 22px; height: 1.5px;
+            background: var(--text-secondary);
+            margin: 6px 0;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 56px; left: 0; right: 0; bottom: 0;
+            background: rgba(6,6,10,0.96);
+            backdrop-filter: blur(24px);
+            z-index: 998;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 1.1rem;
+            letter-spacing: 0.08em;
+            transition: color 0.3s ease;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--text-primary);
+        }
+
+        .mobile-menu .mobile-user-area {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* 用户头像下拉菜单 */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-avatar-btn {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--accent-blue-dim);
+            border: 1px solid rgba(107,141,214,0.25);
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .user-avatar-btn:hover {
+            background: rgba(107,141,214,0.2);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 0.5rem;
+            min-width: 160px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .user-dropdown.show { display: block; }
+
+        .user-dropdown-item {
+            display: block;
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-family: "Noto Sans SC", sans-serif;
+        }
+        .user-dropdown-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+
+        .user-dropdown-divider {
+            height: 1px;
+            background: var(--border-subtle);
+            margin: 0.3rem 0;
+        }
+
+        /* ===== 主容器 ===== */
+        .profile-container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 72px 1.25rem 3rem;
+        }
+
+        /* ===== 页面标题 ===== */
+        .page-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            letter-spacing: 0.06em;
+        }
+
+        /* ===== 用户信息卡片 ===== */
+        .user-info-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .user-info-card:hover {
+            border-color: var(--border-hover);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #fff;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-nickname {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .profile-username {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .profile-meta {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .profile-meta-item {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .profile-meta-item span {
+            color: var(--text-secondary);
+            margin-left: 0.3rem;
+        }
+
+        /* ===== 编辑卡片 ===== */
+        .edit-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .edit-card:hover {
+            border-color: var(--border-hover);
+        }
+
+        .edit-card-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .edit-card-title .card-icon {
+            font-size: 0.9rem;
+        }
+
+        .edit-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .edit-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .edit-label {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            min-width: 80px;
+            flex-shrink: 0;
+            padding-bottom: 0.5rem;
+        }
+
+        .edit-input {
+            flex: 1;
+            padding: 0.6rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-family: "Noto Sans SC", sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .edit-input:focus {
+            border-color: rgba(107,141,214,0.35);
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 0 0 3px var(--accent-blue-dim);
+        }
+
+        .edit-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn-save {
+            padding: 0.6rem 1.2rem;
+            background: var(--accent-blue-dim);
+            border: 1px solid rgba(107,141,214,0.3);
+            border-radius: 8px;
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+            font-family: "Noto Sans SC", sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .btn-save:hover {
+            background: rgba(107,141,214,0.25);
+            box-shadow: 0 0 16px rgba(107,141,214,0.15);
+        }
+
+        .btn-save:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ===== 密码修改区 ===== */
+        .password-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .password-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .password-row .edit-label {
+            min-width: 80px;
+            flex-shrink: 0;
+        }
+
+        .password-row .edit-input {
+            flex: 1;
+        }
+
+        .btn-change-password {
+            align-self: flex-end;
+            margin-top: 0.25rem;
+        }
+
+        /* ===== 危险操作区 ===== */
+        .danger-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(224,96,96,0.2);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .danger-card-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e06060;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(224,96,96,0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .danger-card p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .btn-logout {
+            padding: 0.6rem 1.5rem;
+            background: rgba(224,96,96,0.1);
+            border: 1px solid rgba(224,96,96,0.3);
+            border-radius: 8px;
+            color: #e06060;
+            font-size: 0.88rem;
+            font-family: "Noto Sans SC", sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background: rgba(224,96,96,0.2);
+            box-shadow: 0 0 16px rgba(224,96,96,0.15);
+        }
+
+        /* ===== Toast ===== */
+        .toast-container {
+            position: fixed;
+            top: 72px; right: 1.5rem;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            animation: toastIn 0.3s ease;
+            max-width: 320px;
+        }
+
+        .toast.success { border-left: 3px solid #81b29a; }
+        .toast.error { border-left: 3px solid #e07a5f; }
+        .toast.info { border-left: 3px solid var(--accent-blue); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== 认证模态框 ===== */
+        .auth-modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .auth-modal-overlay.show { display: flex; }
+
+        .auth-modal {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 420px;
+            position: relative;
+            animation: modalIn 0.3s ease-out;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .auth-modal h3 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+            text-align: center;
+        }
+
+        .auth-modal .close-modal {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            background: none; border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .auth-modal .close-modal:hover { color: var(--text-primary); }
+
+        .auth-form-group {
+            margin-bottom: 1rem;
+        }
+
+        .auth-form-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+
+        .auth-form-group input {
+            width: 100%;
+            padding: 0.65rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: "Noto Sans SC", sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .auth-form-group input:focus {
+            border-color: rgba(107,141,214,0.35);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .auth-form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 0.7rem;
+            background: var(--accent-blue-dim);
+            border: 1px solid rgba(107,141,214,0.3);
+            border-radius: 8px;
+            color: var(--accent-blue);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: "Noto Sans SC", sans-serif;
+            margin-top: 0.5rem;
+        }
+
+        .auth-btn:hover {
+            background: rgba(107,141,214,0.2);
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .auth-switch a:hover { text-decoration: underline; }
+
+        .auth-error {
+            color: #e06060;
+            font-size: 0.82rem;
+            text-align: center;
+            margin-bottom: 0.8rem;
+            display: none;
+        }
+        .auth-error.show { display: block; }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .forum-nav {
+                padding: 0 1rem;
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                display: none;
+                width: 100%;
+                order: 3;
+            }
+
+            .forum-nav.open .nav-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                padding: 0.5rem 0;
+                border-top: 1px solid var(--border-subtle);
+            }
+
+            .nav-user {
+                width: 100%;
+                order: 4;
+                justify-content: center;
+                padding-top: 0.5rem;
+                border-top: 1px solid var(--border-subtle);
+            }
+
+            .forum-nav:not(.open) .nav-user {
+                display: none;
+            }
+
+            .nav-user .nav-nickname {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .profile-container {
+                padding: 64px 0.75rem 2rem;
+            }
+
+            .page-title {
+                font-size: 1.25rem;
+            }
+
+            .user-info-card {
+                padding: 1.5rem;
+            }
+
+            .profile-avatar {
+                width: 64px;
+                height: 64px;
+                font-size: 1.6rem;
+            }
+
+            .profile-nickname {
+                font-size: 1.15rem;
+            }
+
+            .profile-meta {
+                gap: 1rem;
+            }
+
+            .edit-card {
+                padding: 1.25rem;
+            }
+
+            .edit-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+
+            .edit-label {
+                min-width: unset;
+                padding-bottom: 0;
+            }
+
+            .btn-save {
+                width: 100%;
+                text-align: center;
+            }
+
+            .password-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+
+            .password-row .edit-label {
+                min-width: unset;
+            }
+
+            .btn-change-password {
+                width: 100%;
+                text-align: center;
+            }
+
+            .auth-modal {
+                padding: 1.5rem;
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+
+    <!-- 导航栏 -->
+    <nav class="forum-nav" id="forumNav">
+        <a href="index.html" class="nav-logo">繁星城</a>
+        <ul class="nav-links">
+            <li><a href="index.html">首页</a></li>
+            <li><a href="world.html">世界观</a></li>
+            <li><a href="roles.html">角色图鉴</a></li>
+            <li><a href="forum.html">论坛</a></li>
+        </ul>
+        <div class="nav-user" id="authArea">
+            <!-- JS 动态填充 -->
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="菜单">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- 移动端菜单 -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">首页</a>
+        <a href="world.html">世界观</a>
+        <a href="roles.html">角色图鉴</a>
+        <a href="forum.html">论坛</a>
+        <div class="mobile-user-area" id="mobileUserArea">
+            <!-- JS 动态填充 -->
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="profile-container">
+        <!-- 页面标题 -->
+        <h1 class="page-title">账号管理</h1>
+
+        <!-- 用户信息卡片 -->
+        <div class="user-info-card" id="userInfoCard">
+            <div class="profile-avatar" id="profileAvatar"></div>
+            <div class="profile-nickname" id="profileNickname">加载中...</div>
+            <div class="profile-username" id="profileUsername"></div>
+            <div class="profile-meta">
+                <div class="profile-meta-item">注册时间<span id="profileCreatedAt">--</span></div>
+                <div class="profile-meta-item">最后登录<span id="profileLastLogin">--</span></div>
+            </div>
+        </div>
+
+        <!-- 资料编辑区 - 修改昵称 -->
+        <div class="edit-card">
+            <div class="edit-card-title">
+                <span class="card-icon">&#x270F;</span>
+                修改昵称
+            </div>
+            <div class="edit-row">
+                <input type="text" class="edit-input" id="editNickname" placeholder="输入新昵称" maxlength="20">
+                <button class="btn-save" id="btnSaveNickname" onclick="updateNickname()">保存</button>
+            </div>
+        </div>
+
+        <!-- 资料编辑区 - 修改头像 -->
+        <div class="edit-card">
+            <div class="edit-card-title">
+                <span class="card-icon">&#x1F3A8;</span>
+                修改头像
+            </div>
+            <div class="edit-row">
+                <input type="text" class="edit-input" id="editAvatar" placeholder="输入图片URL">
+                <button class="btn-save" id="btnSaveAvatar" onclick="updateAvatar()">保存</button>
+            </div>
+        </div>
+
+        <!-- 资料编辑区 - 修改密码 -->
+        <div class="edit-card">
+            <div class="edit-card-title">
+                <span class="card-icon">&#x1F511;</span>
+                修改密码
+            </div>
+            <div class="password-section">
+                <div class="password-row">
+                    <span class="edit-label">旧密码</span>
+                    <input type="password" class="edit-input" id="oldPassword" placeholder="输入当前密码" autocomplete="current-password">
+                </div>
+                <div class="password-row">
+                    <span class="edit-label">新密码</span>
+                    <input type="password" class="edit-input" id="newPassword" placeholder="至少6个字符" autocomplete="new-password">
+                </div>
+                <div class="password-row">
+                    <span class="edit-label">确认密码</span>
+                    <input type="password" class="edit-input" id="confirmPassword" placeholder="再次输入新密码" autocomplete="new-password">
+                </div>
+                <button class="btn-save btn-change-password" id="btnChangePassword" onclick="changePassword()">修改密码</button>
+            </div>
+        </div>
+
+        <!-- 危险操作区 -->
+        <div class="danger-card">
+            <div class="danger-card-title">
+                <span>&#x26A0;</span>
+                危险操作
+            </div>
+            <p>退出登录后需要重新输入账号密码才能登录。请确认你已保存所有重要信息。</p>
+            <button class="btn-logout" onclick="handleLogout()">退出登录</button>
+        </div>
+    </div>
+
+    <!-- Toast 容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 认证模态框 -->
+    <div class="auth-modal-overlay" id="authModal">
+        <div class="auth-modal">
+            <button class="close-modal" onclick="closeAuthModal()">&times;</button>
+
+            <!-- 登录表单 -->
+            <div id="loginForm">
+                <h3>登录灯海</h3>
+                <div class="auth-error" id="loginError"></div>
+                <div class="auth-form-group">
+                    <label>用户名</label>
+                    <input type="text" id="loginUsername" placeholder="输入用户名" autocomplete="username">
+                </div>
+                <div class="auth-form-group">
+                    <label>密码</label>
+                    <input type="password" id="loginPassword" placeholder="输入密码" autocomplete="current-password">
+                </div>
+                <button class="auth-btn" onclick="handleLogin()">登录</button>
+                <div class="auth-switch">
+                    还没有账号？<a onclick="switchAuthForm('register')">注册</a>
+                    &nbsp;|&nbsp;
+                    <a onclick="switchAuthForm('reset')">忘记密码</a>
+                </div>
+            </div>
+
+            <!-- 注册表单 -->
+            <div id="registerForm" style="display:none;">
+                <h3>注册灯海</h3>
+                <div class="auth-error" id="registerError"></div>
+                <div class="auth-form-group">
+                    <label>用户名</label>
+                    <input type="text" id="regUsername" placeholder="2-20个字符，字母/数字/下划线/中文" autocomplete="username">
+                </div>
+                <div class="auth-form-group">
+                    <label>密码</label>
+                    <input type="password" id="regPassword" placeholder="至少6个字符" autocomplete="new-password">
+                </div>
+                <div class="auth-form-group">
+                    <label>确认密码</label>
+                    <input type="password" id="regPasswordConfirm" placeholder="再次输入密码" autocomplete="new-password">
+                </div>
+                <div class="auth-form-group">
+                    <label>昵称（可选）</label>
+                    <input type="text" id="regNickname" placeholder="显示名称，默认与用户名相同">
+                </div>
+                <button class="auth-btn" onclick="handleRegister()">注册</button>
+                <div class="auth-switch">
+                    已有账号？<a onclick="switchAuthForm('login')">登录</a>
+                </div>
+            </div>
+
+            <!-- 密码重置表单 -->
+            <div id="resetForm" style="display:none;">
+                <h3>重置密码</h3>
+                <div class="auth-error" id="resetError"></div>
+                <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:1rem;">输入你的用户名，直接设置新密码。</p>
+                <div class="auth-form-group">
+                    <label>用户名</label>
+                    <input type="text" id="resetUsername" placeholder="输入用户名" autocomplete="username">
+                </div>
+                <div class="auth-form-group">
+                    <label>新密码</label>
+                    <input type="password" id="resetPassword" placeholder="至少6个字符" autocomplete="new-password">
+                </div>
+                <div class="auth-form-group">
+                    <label>确认新密码</label>
+                    <input type="password" id="resetPasswordConfirm" placeholder="再次输入新密码" autocomplete="new-password">
+                </div>
+                <button class="auth-btn" onclick="handleReset()">重置密码</button>
+                <div class="auth-switch">
+                    <a onclick="switchAuthForm('login')">返回登录</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="starfield.js"></script>
+    <script>
+        /* ===== 状态 ===== */
+        const API_BASE = '/api';
+        let currentUser = null;
+
+        /* ===== 工具函数 ===== */
+        function stringToColor(str) {
+            if (!str) return '#6b8dd6';
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+                hash = hash & hash;
+            }
+            const hue = Math.abs(hash) % 360;
+            return 'hsl(' + hue + ', 55%, 55%)';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatTime(time) {
+            if (!time) return '--';
+            const d = new Date(time);
+            const now = new Date();
+            const diff = now - d;
+
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前';
+            if (diff < 604800000) return Math.floor(diff / 86400000) + ' 天前';
+
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const h = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+
+            if (y === now.getFullYear()) return m + '-' + day + ' ' + h + ':' + min;
+            return y + '-' + m + '-' + day;
+        }
+
+        function getAuthToken() {
+            const saved = localStorage.getItem('lampsea_auth');
+            if (saved) {
+                try { return JSON.parse(saved).token; } catch {}
+            }
+            return null;
+        }
+
+        /* ===== Toast ===== */
+        function showToast(message, type) {
+            type = type || 'info';
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        /* ===== 认证系统 ===== */
+        function initAuth() {
+            const saved = localStorage.getItem('lampsea_auth');
+            if (saved) {
+                try {
+                    const { token, user } = JSON.parse(saved);
+                    currentUser = user;
+                } catch { localStorage.removeItem('lampsea_auth'); }
+            }
+
+            if (!currentUser) {
+                window.location.href = 'forum.html';
+                return;
+            }
+
+            updateAuthUI();
+            loadUserProfile();
+        }
+
+        function updateAuthUI() {
+            const authArea = document.getElementById('authArea');
+            if (!authArea) return;
+
+            if (currentUser) {
+                const color = currentUser.avatar ? '' : stringToColor(currentUser.nickname || currentUser.username || '?');
+                const initial = (currentUser.nickname || currentUser.username || '?')[0].toUpperCase();
+                const avatarStyle = currentUser.avatar
+                    ? `background-image:url(${escapeHtml(currentUser.avatar)});background-size:cover;background-position:center;`
+                    : `background:${color};`;
+                authArea.innerHTML = `
+                    <div class="user-menu">
+                        <button class="user-avatar-btn" onclick="toggleUserMenu()" title="${escapeHtml(currentUser.nickname)}" style="${avatarStyle}">${currentUser.avatar ? '' : escapeHtml(initial)}</button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div style="padding:0.5rem 0.8rem;font-size:0.82rem;color:var(--text-muted);">${escapeHtml(currentUser.nickname)}</div>
+                            <div class="user-dropdown-divider"></div>
+                            <button class="user-dropdown-item" onclick="window.location.href='profile.html'">账号管理</button>
+                            <button class="user-dropdown-item" onclick="window.location.href='forum.html'">返回论坛</button>
+                            <div class="user-dropdown-divider"></div>
+                            <button class="user-dropdown-item" onclick="handleLogout()" style="color:#e06060;">退出登录</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                authArea.innerHTML = `
+                    <button class="nav-auth-btn" onclick="openAuthModal('login')" style="background:none;border:1px solid var(--border-subtle);color:var(--text-secondary);padding:0.4rem 1rem;border-radius:6px;cursor:pointer;font-size:0.85rem;font-family:inherit;transition:all 0.3s;">登录</button>
+                    <button class="nav-auth-btn" onclick="openAuthModal('register')" style="background:var(--accent-blue-dim);border:1px solid rgba(107,141,214,0.3);color:var(--accent-blue);padding:0.4rem 1rem;border-radius:6px;cursor:pointer;font-size:0.85rem;font-family:inherit;transition:all 0.3s;">注册</button>
+                `;
+            }
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.querySelector('.user-menu');
+            const dropdown = document.getElementById('userDropdown');
+            if (menu && dropdown && !menu.contains(e.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        /* ===== 认证模态框 ===== */
+        function openAuthModal(form) {
+            document.getElementById('authModal').classList.add('show');
+            switchAuthForm(form);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('show');
+            document.querySelectorAll('.auth-error').forEach(el => { el.classList.remove('show'); el.textContent = ''; });
+        }
+
+        function switchAuthForm(form) {
+            document.getElementById('loginForm').style.display = form === 'login' ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = form === 'register' ? 'block' : 'none';
+            document.getElementById('resetForm').style.display = form === 'reset' ? 'block' : 'none';
+            document.querySelectorAll('.auth-error').forEach(el => { el.classList.remove('show'); el.textContent = ''; });
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+
+            if (!username || !password) {
+                errorEl.textContent = '请输入用户名和密码';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    errorEl.textContent = data.error;
+                    errorEl.classList.add('show');
+                    return;
+                }
+
+                currentUser = data.user;
+                localStorage.setItem('lampsea_auth', JSON.stringify({ token: data.token, user: data.user }));
+                closeAuthModal();
+                updateAuthUI();
+                loadUserProfile();
+                showToast('登录成功，欢迎回来');
+            } catch (e) {
+                errorEl.textContent = '网络错误，请稍后重试';
+                errorEl.classList.add('show');
+            }
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+            const nickname = document.getElementById('regNickname').value.trim();
+            const errorEl = document.getElementById('registerError');
+
+            if (!username || !password) {
+                errorEl.textContent = '请输入用户名和密码';
+                errorEl.classList.add('show');
+                return;
+            }
+            if (password !== passwordConfirm) {
+                errorEl.textContent = '两次输入的密码不一致';
+                errorEl.classList.add('show');
+                return;
+            }
+            if (password.length < 6) {
+                errorEl.textContent = '密码至少6个字符';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ username, password, nickname: nickname || username })
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    errorEl.textContent = data.error;
+                    errorEl.classList.add('show');
+                    return;
+                }
+
+                currentUser = data.user;
+                localStorage.setItem('lampsea_auth', JSON.stringify({ token: data.token, user: data.user }));
+                closeAuthModal();
+                updateAuthUI();
+                loadUserProfile();
+                showToast('注册成功，欢迎加入灯海');
+            } catch (e) {
+                errorEl.textContent = '网络错误，请稍后重试';
+                errorEl.classList.add('show');
+            }
+        }
+
+        async function handleReset() {
+            const username = document.getElementById('resetUsername').value.trim();
+            const password = document.getElementById('resetPassword').value;
+            const passwordConfirm = document.getElementById('resetPasswordConfirm').value;
+            const errorEl = document.getElementById('resetError');
+
+            if (!username || !password) {
+                errorEl.textContent = '请输入用户名和新密码';
+                errorEl.classList.add('show');
+                return;
+            }
+            if (password !== passwordConfirm) {
+                errorEl.textContent = '两次输入的密码不一致';
+                errorEl.classList.add('show');
+                return;
+            }
+            if (password.length < 6) {
+                errorEl.textContent = '密码至少6个字符';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/reset-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ username, newPassword: password })
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    errorEl.textContent = data.error;
+                    errorEl.classList.add('show');
+                    return;
+                }
+
+                showToast('密码重置成功，请使用新密码登录');
+                switchAuthForm('login');
+            } catch (e) {
+                errorEl.textContent = '网络错误，请稍后重试';
+                errorEl.classList.add('show');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('lampsea_auth');
+            localStorage.removeItem('lampsea_user');
+            updateAuthUI();
+            showToast('已退出登录');
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.remove('show');
+            setTimeout(() => {
+                window.location.href = 'forum.html';
+            }, 800);
+        }
+
+        /* ===== 加载用户信息 ===== */
+        async function loadUserProfile() {
+            if (!currentUser) return;
+
+            // 先用本地数据渲染
+            renderUserInfo(currentUser);
+
+            // 再从服务器获取最新数据
+            const token = getAuthToken();
+            if (!token) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/getMe`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+
+                if (data.user) {
+                    currentUser = data.user;
+                    localStorage.setItem('lampsea_auth', JSON.stringify({
+                        token: token,
+                        user: data.user
+                    }));
+                    renderUserInfo(data.user);
+                    updateAuthUI();
+                }
+            } catch (e) {
+                // 静默失败，使用本地缓存
+            }
+        }
+
+        function renderUserInfo(user) {
+            // 头像
+            const avatarEl = document.getElementById('profileAvatar');
+            if (user.avatar) {
+                avatarEl.innerHTML = `<img src="${escapeHtml(user.avatar)}" alt="头像">`;
+                avatarEl.style.background = 'transparent';
+            } else {
+                const initial = (user.nickname || user.username || '?')[0].toUpperCase();
+                avatarEl.textContent = initial;
+                avatarEl.style.background = stringToColor(user.nickname || user.username || '?');
+            }
+
+            // 昵称
+            document.getElementById('profileNickname').textContent = user.nickname || user.username || '--';
+
+            // 用户名
+            document.getElementById('profileUsername').textContent = '@' + (user.username || '--');
+
+            // 注册时间
+            document.getElementById('profileCreatedAt').textContent = formatTime(user.createdAt);
+
+            // 最后登录
+            document.getElementById('profileLastLogin').textContent = formatTime(user.lastLogin || user.updatedAt);
+
+            // 填充编辑框
+            document.getElementById('editNickname').value = user.nickname || '';
+            document.getElementById('editAvatar').value = user.avatar || '';
+        }
+
+        /* ===== 修改昵称 ===== */
+        async function updateNickname() {
+            const nickname = document.getElementById('editNickname').value.trim();
+            if (!nickname) {
+                showToast('昵称不能为空', 'error');
+                return;
+            }
+            if (nickname.length > 20) {
+                showToast('昵称最多20个字符', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveNickname');
+            btn.disabled = true;
+            btn.textContent = '保存中...';
+
+            try {
+                const token = getAuthToken();
+                const res = await fetch(`${API_BASE}/auth/update-profile`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ nickname })
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    showToast(data.error || '修改失败', 'error');
+                } else {
+                    currentUser.nickname = nickname;
+                    localStorage.setItem('lampsea_auth', JSON.stringify({
+                        token: token,
+                        user: currentUser
+                    }));
+                    renderUserInfo(currentUser);
+                    updateAuthUI();
+                    showToast('昵称修改成功', 'success');
+                }
+            } catch (e) {
+                showToast('网络错误，请稍后重试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '保存';
+            }
+        }
+
+        /* ===== 修改头像 ===== */
+        async function updateAvatar() {
+            const avatar = document.getElementById('editAvatar').value.trim();
+
+            const btn = document.getElementById('btnSaveAvatar');
+            btn.disabled = true;
+            btn.textContent = '保存中...';
+
+            try {
+                const token = getAuthToken();
+                const res = await fetch(`${API_BASE}/auth/update-profile`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ avatar })
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    showToast(data.error || '修改失败', 'error');
+                } else {
+                    currentUser.avatar = avatar;
+                    localStorage.setItem('lampsea_auth', JSON.stringify({
+                        token: token,
+                        user: currentUser
+                    }));
+                    renderUserInfo(currentUser);
+                    updateAuthUI();
+                    showToast('头像修改成功', 'success');
+                }
+            } catch (e) {
+                showToast('网络错误，请稍后重试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '保存';
+            }
+        }
+
+        /* ===== 修改密码 ===== */
+        async function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!oldPassword) {
+                showToast('请输入当前密码', 'error');
+                return;
+            }
+            if (!newPassword) {
+                showToast('请输入新密码', 'error');
+                return;
+            }
+            if (newPassword.length < 6) {
+                showToast('新密码至少6个字符', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showToast('两次输入的密码不一致', 'error');
+                return;
+            }
+            if (oldPassword === newPassword) {
+                showToast('新密码不能与旧密码相同', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnChangePassword');
+            btn.disabled = true;
+            btn.textContent = '修改中...';
+
+            try {
+                const token = getAuthToken();
+                const res = await fetch(`${API_BASE}/auth/change-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ oldPassword, newPassword })
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    showToast(data.error || '修改失败', 'error');
+                } else {
+                    showToast('密码修改成功', 'success');
+                    document.getElementById('oldPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                }
+            } catch (e) {
+                showToast('网络错误，请稍后重试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '修改密码';
+            }
+        }
+
+        /* ===== 汉堡菜单 ===== */
+        function closeMobileMenu() {
+            document.getElementById('mobileMenu').classList.remove('active');
+            document.getElementById('menuToggle').classList.remove('active');
+            document.querySelector('.forum-nav').classList.remove('open');
+        }
+
+        document.getElementById('menuToggle').addEventListener('click', function () {
+            this.classList.toggle('active');
+            document.getElementById('mobileMenu').classList.toggle('active');
+            document.querySelector('.forum-nav').classList.toggle('open');
+        });
+
+        /* ===== 导航栏滚动效果 ===== */
+        window.addEventListener('scroll', function () {
+            const nav = document.getElementById('forumNav');
+            if (window.scrollY > 20) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        /* ===== 模态框点击遮罩关闭 ===== */
+        document.getElementById('authModal').addEventListener('click', function (e) {
+            if (e.target === this) closeAuthModal();
+        });
+
+        /* ===== ESC 关闭模态框 ===== */
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeAuthModal();
+            }
+        });
+
+        /* ===== 初始化 ===== */
+        initAuth();
+    </script>
+</body>
+</html>

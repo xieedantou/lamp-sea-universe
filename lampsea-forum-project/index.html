@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/6de428572e5c4f0aa1d965a941aa2a40.jpg~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=202603291555408639EF2D640FA8DFFFB8&rrcfp=dafada99&x-expires=2090994940&x-signature=cGQBCmonW0ZkJzWy7QTmrE1Ymqc%3D" type="image/png">
+<title>灯海多元宇宙</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        :root {
+            --bg-deep: #06060a;
+            --bg-surface: #0c0c14;
+            --bg-elevated: #12121c;
+            --text-primary: #e8e6e3;
+            --text-secondary: rgba(232,230,227,0.55);
+            --text-muted: rgba(232,230,227,0.3);
+            --accent-blue: #6b8dd6;
+            --accent-blue-dim: rgba(107,141,214,0.15);
+            --accent-gold: #c9a96e;
+            --accent-gold-dim: rgba(201,169,110,0.15);
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-hover: rgba(255,255,255,0.12);
+        }
+
+        /* ===== 导航 ===== */
+        nav {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(6,6,10,0.5);
+            backdrop-filter: blur(24px) saturate(1.2);
+            -webkit-backdrop-filter: blur(24px) saturate(1.2);
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            z-index: 999;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        nav.scrolled {
+            background: rgba(6,6,10,0.92);
+            padding: 0.6rem 2.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            transition: all 0.35s ease;
+            position: relative;
+            padding: 0.4rem 0;
+        }
+
+        nav a:hover {
+            color: var(--text-primary);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 0.9rem; right: 1.5rem;
+            z-index: 1000;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 22px; height: 1.5px;
+            background: var(--text-secondary);
+            margin: 6px 0;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .menu-toggle.active span:nth-child(2) { opacity: 0; }
+        .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        /* ===== Hero ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            width: 260px; height: 260px;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .logo::before {
+            content: '';
+            position: absolute;
+            inset: -30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(107,141,214,0.12) 0%, transparent 70%);
+            animation: logoGlow 5s ease-in-out infinite;
+        }
+
+        .logo img {
+            width: 100%; height: 100%;
+            object-fit: contain;
+            animation: breath 5s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(107,141,214,0.15));
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        @keyframes breath {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.04); opacity: 1; }
+        }
+
+        .hero h1 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 2.6rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            letter-spacing: 0.2em;
+            margin-bottom: 1.2rem;
+        }
+
+        .hero .tagline {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.15rem;
+            color: var(--accent-blue);
+            letter-spacing: 0.15em;
+            margin-bottom: 0.8rem;
+            font-weight: 300;
+        }
+
+        .hero .subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            max-width: 520px;
+            line-height: 2;
+        }
+
+        .hero-cta {
+            margin-top: 2.5rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            font-family: inherit;
+            text-decoration: none;
+            display: inline-block;
+            color: var(--text-primary);
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .btn-primary {
+            color: var(--accent-blue);
+            background: rgba(107,141,214,0.08);
+            border: 1px solid rgba(107,141,214,0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-blue-dim);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 30px rgba(107,141,214,0.15);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        /* ===== Section通用 ===== */
+        .section {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .section-header h2 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.7rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            letter-spacing: 0.12em;
+            margin-bottom: 0.8rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* ===== 宇宙起源 ===== */
+        .origin-text {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.05rem;
+            line-height: 2.2;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .origin-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .origin-text .highlight {
+            color: var(--accent-blue);
+            font-weight: 400;
+        }
+
+        .origin-text .quote {
+            font-style: italic;
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+            margin: 2rem 0;
+            padding: 1.5rem 2rem;
+            border-left: 2px solid var(--accent-gold-dim);
+            background: var(--accent-gold-dim);
+            border-radius: 0 12px 12px 0;
+            text-align: left;
+        }
+
+        /* ===== 核心法则 ===== */
+        .laws-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .law-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .law-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .law-card:hover {
+            background: var(--bg-elevated);
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+        }
+
+        .law-card:hover::before {
+            opacity: 0.6;
+        }
+
+        .law-num {
+            font-family: "Noto Serif SC", serif;
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--accent-blue);
+            opacity: 0.3;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .law-card h3 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 0.6rem;
+            letter-spacing: 0.05em;
+        }
+
+        .law-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* ===== 世界观预览 ===== */
+        .worlds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .world-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .world-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-gold));
+            transform: scaleX(0);
+            transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .world-card:hover {
+            background: var(--bg-elevated);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .world-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .world-card .world-icon {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .world-card h3 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.15rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .world-card .world-tag {
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            background: var(--accent-blue-dim);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        .world-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ===== 角色图鉴 ===== */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .role-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .role-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+            border-color: rgba(107,141,214,0.2);
+        }
+
+        .role-avatar {
+            width: 100%;
+            height: 200px;
+            background: url('https://cdn.luogu.com.cn/upload/image_hosting/1lufc0sl.png') center/cover no-repeat;
+            position: relative;
+            transition: transform 0.5s ease;
+        }
+
+        .role-card:hover .role-avatar {
+            transform: scale(1.03);
+        }
+
+        .role-avatar-overlay {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 60%;
+            background: linear-gradient(transparent, var(--bg-surface));
+        }
+
+        .role-card-body {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .role-card-body h4 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.15rem;
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+            font-weight: 400;
+        }
+
+        .role-card-body p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+        }
+
+        .role-card-body .role-tags {
+            display: flex;
+            justify-content: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .role-card-body .role-tag {
+            padding: 0.15rem 0.5rem;
+            background: rgba(255,255,255,0.04);
+            border-radius: 4px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== 结语 ===== */
+        .epilogue {
+            text-align: center;
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .epilogue-text {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            line-height: 2.4;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .epilogue-text .epi-highlight {
+            color: var(--accent-blue);
+            font-size: 1.3rem;
+            letter-spacing: 0.15em;
+        }
+
+        /* ===== 页脚 ===== */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-subtle);
+            position: relative;
+            z-index: 1;
+        }
+
+        footer .footer-quote {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* ===== 分隔线 ===== */
+        .divider {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .divider-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-subtle), transparent);
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .logo { width: 180px; height: 180px; }
+            .hero h1 { font-size: 1.9rem; letter-spacing: 0.1em; }
+            .hero .tagline { font-size: 1rem; }
+            .hero .subtitle { font-size: 0.9rem; }
+
+            nav {
+                gap: 0; padding: 0;
+                flex-direction: column;
+                background: rgba(6,6,10,0.97);
+                height: 0; overflow: hidden;
+                transition: height 0.4s ease;
+            }
+            nav.open { height: auto; padding: 1rem; gap: 1.2rem; }
+            nav a { font-size: 0.95rem; padding: 0.4rem 0; }
+            .menu-toggle { display: block; }
+
+            .section { padding: 4rem 1.2rem; }
+            .section-header h2 { font-size: 1.4rem; }
+            .laws-grid, .worlds-grid { grid-template-columns: 1fr; }
+            .role-grid { grid-template-columns: 1fr; }
+            .origin-text { font-size: 0.95rem; }
+        }
+
+        /* ===== 动画 ===== */
+        .animate-fade-in {
+            animation: fadeInUp 0.9s cubic-bezier(0.4,0,0.2,1) forwards;
+        }
+
+        .delay-1 { animation-delay: 0.15s; opacity: 0; }
+        .delay-2 { animation-delay: 0.3s; opacity: 0; }
+        .delay-3 { animation-delay: 0.45s; opacity: 0; }
+        .delay-4 { animation-delay: 0.6s; opacity: 0; }
+
+        /* 交错延迟类 */
+        .stagger-1 { transition-delay: 0.08s; }
+        .stagger-2 { transition-delay: 0.16s; }
+        .stagger-3 { transition-delay: 0.24s; }
+        .stagger-4 { transition-delay: 0.32s; }
+        .stagger-5 { transition-delay: 0.40s; }
+        .stagger-6 { transition-delay: 0.48s; }
+
+        /* ===== 浮动粒子背景 ===== */
+        .floating-particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-particles .fp-dot {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            opacity: 0;
+            animation: floatParticle 8s ease-in-out infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { opacity: 0; transform: translateY(0) scale(0); }
+            10% { opacity: 0.15; transform: translateY(-20px) scale(1); }
+            50% { opacity: 0.08; transform: translateY(-100px) scale(0.6); }
+            90% { opacity: 0.02; transform: translateY(-180px) scale(0.3); }
+            100% { opacity: 0; transform: translateY(-200px) scale(0); }
+        }
+
+        /* ===== 区域标题分隔线动画 ===== */
+        .section-line {
+            width: 0;
+            height: 1px;
+            background: var(--accent-blue);
+            margin: 0 auto 1rem;
+            opacity: 0;
+            transition: width 1s cubic-bezier(0.4,0,0.2,1), opacity 0.6s ease;
+        }
+
+        .section-header.visible .section-line {
+            width: 40px;
+            opacity: 0.5;
+        }
+
+        /* ===== 导航下划线展开 ===== */
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            width: 0;
+            height: 1px;
+            background: var(--accent-blue);
+            transition: width 0.3s ease, left 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        /* ===== 卡片光晕扫过 ===== */
+        .law-card::after,
+        .world-card::after,
+        .role-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+            transition: left 0.6s ease;
+            pointer-events: none;
+        }
+
+        .law-card:hover::after,
+        .world-card:hover::after,
+        .role-card:hover::after {
+            left: 150%;
+        }
+
+        /* ===== 打字机光标 ===== */
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: var(--accent-blue);
+            margin-left: 2px;
+            animation: cursorBlink 1s step-end infinite;
+            vertical-align: text-bottom;
+        }
+
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ===== 按钮脉冲 ===== */
+        @keyframes btnPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(107,141,214,0.2); }
+            50% { box-shadow: 0 0 0 8px rgba(107,141,214,0); }
+        }
+
+        .btn-primary {
+            animation: btnPulse 3s ease-in-out infinite;
+        }
+
+        /* ===== 区域计数器动画 ===== */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== 引用文字淡入 ===== */
+        @keyframes quoteFade {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .origin-text .quote.visible {
+            animation: quoteFade 1s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<button class="menu-toggle" id="menuToggle" aria-label="菜单">
+    <span></span><span></span><span></span>
+</button>
+
+<nav id="navbar" aria-label="主导航">
+    <a href="#home">首页</a>
+    <a href="#origin">宇宙起源</a>
+    <a href="#laws">核心法则</a>
+    <a href="#worlds">世界观</a>
+    <a href="#roles">角色图鉴</a>
+    <a href="forum.html">繁星城</a>
+
+</nav>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="home">
+    <div class="logo">
+        <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/6de428572e5c4f0aa1d965a941aa2a40.jpg~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=202603291555408639EF2D640FA8DFFFB8&rrcfp=dafada99&x-expires=2090994940&x-signature=cGQBCmonW0ZkJzWy7QTmrE1Ymqc%3D" alt="灯海多元宇宙LOGO">
+    </div>
+    <h1 class="animate-fade-in">灯海多元宇宙</h1>
+    <p class="tagline animate-fade-in delay-1">灯海不灭，因为有人记得</p>
+    <p class="subtitle animate-fade-in delay-2">不是一盏灯，是所有灯一起亮。<br>欢迎来到繁星城。灯还亮着，门还开着。</p>
+    <div class="hero-cta animate-fade-in delay-3">
+        <a href="world.html" class="btn btn-primary">探索灯海</a>
+    </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div></div>
+
+<!-- ===== 宇宙起源 ===== -->
+<section class="section" id="origin">
+    <div class="section-header scroll-reveal">
+        <h2>宇宙起源</h2>
+        <div class="section-line"></div>
+        <p>很久很久以前，宇宙内空无一物，只有无尽的黑暗</p>
+    </div>
+    <div class="origin-text scroll-reveal">
+        <p>很久以前，宇宙内空无一物，只有无尽的黑暗。直到一位创作者出现。</p>
+        <p>他在虚空中放置了一座城市，城市中央升起一道光柱，<span class="highlight">蓝色的数据流以光柱为中心扩散</span>，所过之处，无数光点亮起，围绕着城市，璨若星河。</p>
+        <p>每一个光点都是一个独立的世界，它们自动成型，自我生成了各种各样的人与故事。创作者见证、感悟，提笔记下这些故事，并将这个宇宙命名为<span class="highlight">「灯海多元宇宙」</span>。</p>
+        <div class="quote">
+            创作者不是创世神，他称自己为"记录者"——<br>
+            角色们自己会活，自己会走，自己会做出选择，<br>
+            他只是在一旁把一切写下来。
+        </div>
+    </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div></div>
+
+<!-- ===== 核心法则 ===== -->
+<section class="section" id="laws">
+    <div class="section-header scroll-reveal">
+        <h2>宇宙核心法则</h2>
+        <div class="section-line"></div>
+        <p>灯海运转的根基，每一条时间线都遵循的准则</p>
+    </div>
+    <div class="laws-grid">
+        <div class="law-card scroll-reveal stagger-1">
+            <div class="law-num">01</div>
+            <h3>记录高于创造</h3>
+            <p>故事由角色自己活出，记录者只负责记录。角色们自己会活，自己会走，自己会做出选择。</p>
+        </div>
+        <div class="law-card scroll-reveal stagger-2">
+            <div class="law-num">02</div>
+            <h3>站住了就是赢</h3>
+            <p>不追求胜利，只追求不倒。在现实区·人间灯火中，普通人没有超自然力量，核心信念就是"站住了就是赢"。</p>
+        </div>
+        <div class="law-card scroll-reveal stagger-3">
+            <div class="law-num">03</div>
+            <h3>光从裂缝来</h3>
+            <p>不回避黑暗，伤口与失败都是灯海的一部分。最脆弱的地方，往往也是光透进来的地方。</p>
+        </div>
+        <div class="law-card scroll-reveal stagger-4">
+            <div class="law-num">04</div>
+            <h3>共创与共鸣</h3>
+            <p>善意与故事可以从一条时间线流到另一条。灯海不是孤立的世界，而是彼此连接的网络。</p>
+        </div>
+        <div class="law-card scroll-reveal stagger-5">
+            <div class="law-num">05</div>
+            <h3>记得就是存在</h3>
+            <p>只要有人记得，时间线就不会彻底消失。记忆是灯海最坚固的锚点。</p>
+        </div>
+    </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div></div>
+
+<!-- ===== 世界观预览 ===== -->
+<section class="section" id="worlds">
+    <div class="section-header scroll-reveal">
+        <h2>六大区域</h2>
+        <div class="section-line"></div>
+        <p>灯海由六个核心区域组成，每个区域承载不同类型的故事与灵魂</p>
+    </div>
+    <div class="worlds-grid">
+        <a href="world.html#center" class="world-card scroll-reveal stagger-1">
+            <div class="world-icon">&#9670;</div>
+            <h3>中心区 · 灯海之心</h3>
+            <span class="world-tag">中枢</span>
+            <p>记录者与守护者的居所，所有时间线的交汇点。繁星城坐落于此，星门广场连接每一条时间线。</p>
+        </a>
+        <a href="world.html#legend" class="world-card scroll-reveal stagger-2">
+            <div class="world-icon">&#9874;</div>
+            <h3>传说区 · 不灭的史诗</h3>
+            <span class="world-tag">史诗</span>
+            <p>众Marshal、废土上的诗、以恶名藏温柔——收录那些"以个体之力对抗绝望"的故事。</p>
+        </a>
+        <a href="world.html#reality" class="world-card scroll-reveal stagger-3">
+            <div class="world-icon">&#9728;</div>
+            <h3>现实区 · 人间灯火</h3>
+            <span class="world-tag">人间</span>
+            <p>没有超自然力量的普通人世界。</p>
+        </a>
+        <a href="world.html#academy" class="world-card scroll-reveal stagger-4">
+            <div class="world-icon">&#10047;</div>
+            <h3>异能学院区 · 花与贤者</h3>
+            <span class="world-tag">学院</span>
+            <p>从传说区独立出来的庞大世界。完整的创世神话、五系贤者、无数分支时间线。</p>
+        </a>
+        <a href="world.html#fanfic" class="world-card scroll-reveal stagger-5">
+            <div class="world-icon">&#9734;</div>
+            <h3>二创区 · 外来的光</h3>
+            <span class="world-tag">交汇</span>
+            <p>收录其他世界观的角色在灯海中的锚点。外来的光，也是灯海的一部分。</p>
+        </a>
+        <a href="world.html#infinite" class="world-card scroll-reveal stagger-6">
+            <div class="world-icon">&#8634;</div>
+            <h3>无尽区 · 无限回响</h3>
+            <span class="world-tag">轮回</span>
+            <p>收录所有无限流、轮回系、时间循环相关的故事。循环往复，永不停歇。</p>
+        </a>
+    </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div></div>
+
+<!-- ===== 角色图鉴 ===== -->
+<section class="section" id="roles">
+    <div class="section-header scroll-reveal">
+        <h2>角色图鉴</h2>
+        <div class="section-line"></div>
+        <p>灯海中的每一束光，每一个值得被记住的灵魂</p>
+    </div>
+    <div class="role-grid">
+        <a href="role-bullet.html" class="role-card scroll-reveal stagger-1">
+            <div class="role-avatar" role="img" aria-label="邪恶弹头像"><div class="role-avatar-overlay"></div></div>
+            <div class="role-card-body">
+                <h4>邪恶弹头(记录者)</h4>
+                <p>灯海建立者 · 多元宇宙记录者</p>
+                <div class="role-tags">
+                    <span class="role-tag">INFP</span>
+                    <span class="role-tag">铭世剑</span>
+                    <span class="role-tag">创作者</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- VHS Marshal -->
+        <a href="role-vhs.html" class="role-card scroll-reveal stagger-2">
+            <div class="role-avatar" role="img" aria-label="VHS Marshal头像" style="background: url('https://oss.talesofai.cn/picture/61df9b58-adc5-403e-95b1-f393281f4448.webp?x-oss-process=image/resize,w_1792,h_2304,m_lfit/watermark,image_ZmVfYXNzZXRzL3dhdGVybWFyay0yNTExMTgtYWkucG5nP3gtb3NzLXByb2Nlc3M9aW1hZ2UvcmVzaXplLHdfMzA1LGhfMTkxLGxpbWl0XzA,g_nw') center/cover no-repeat; border-bottom-color: rgba(196,64,64,0.15);"><div class="role-avatar-overlay"></div></div>
+            <div class="role-card-body">
+                <h4>VHS Marshal</h4>
+                <p>传说区 · 众Marshal · 黑客猎人</p>
+                <div class="role-tags">
+                    <span class="role-tag">927岁</span>
+                    <span class="role-tag">错乱的代码</span>
+                    <span class="role-tag">数据删除</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- 秦墨 -->
+        <a href="role-qinmo.html" class="role-card scroll-reveal stagger-3">
+            <div class="role-avatar" role="img" aria-label="秦墨头像" style="background: url('https://oss.talesofai.cn/picture/71f3445d-0b04-48f3-96ae-a3fceac218d8.webp?x-oss-process=image/resize,w_2304,m_lfit') center/cover no-repeat; border-bottom-color: rgba(155,107,191,0.15);"><div class="role-avatar-overlay"></div></div>
+            <div class="role-card-body">
+                <h4>秦墨（无影）</h4>
+                <p>无尽区 · 被困在无尽轮回的人</p>
+                <div class="role-tags">
+                    <span class="role-tag">无尽轮回</span>
+                    <span class="role-tag">影刃</span>
+                    <span class="role-tag">EX:影斩</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- 袁伸 -->
+        <a href="role-yuanshen.html" class="role-card scroll-reveal stagger-4">
+            <div class="role-avatar" role="img" aria-label="袁伸头像" style="background: url('https://oss.talesofai.cn/picture/ca5e29fb-ca03-4075-abc6-c6eba1023995.webp?x-oss-process=image/resize,w_2304,m_lfit') center/cover no-repeat; border-bottom-color: rgba(196,154,60,0.15);"><div class="role-avatar-overlay"></div></div>
+            <div class="role-card-body">
+                <h4>袁伸（亡命之徒）</h4>
+                <p>现实区 · 绝症 · 原版时间线</p>
+                <div class="role-tags">
+                    <span class="role-tag">18岁定格</span>
+                    <span class="role-tag">证据收集</span>
+                    <span class="role-tag">向日葵</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- 徐诺 -->
+        <a href="role-xunuo.html" class="role-card scroll-reveal stagger-5">
+            <div class="role-avatar" role="img" aria-label="徐诺头像" style="background: url('https://oss.talesofai.cn/picture/9e7aa767-dc77-4775-876b-5d2d789fedeb.webp?x-oss-process=image/resize,w_2304,m_lfit') center/cover no-repeat; border-bottom-color: rgba(201,169,110,0.15);"><div class="role-avatar-overlay"></div></div>
+            <div class="role-card-body">
+                <h4>徐诺</h4>
+                <p>现实区 · 绝症 · 原版时间线</p>
+                <div class="role-tags">
+                    <span class="role-tag">金牌律师</span>
+                    <span class="role-tag">以诺为骨</span>
+                    <span class="role-tag">向日葵</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- 更多角色 -->
+        <a href="roles.html" class="role-card scroll-reveal stagger-6">
+            <div style="width:100%;height:200px;background:linear-gradient(135deg,#0d1117,#161b22);display:flex;align-items:center;justify-content:center;">
+                <span style="font-size:2.5rem;color:rgba(107,141,214,0.3);">&#8599;</span>
+            </div>
+            <div class="role-card-body">
+                <h4 style="color:rgba(107,141,214,0.7);">更多角色</h4>
+                <p style="color:rgba(255,255,255,0.25);">查看完整图鉴 &#8594;</p>
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- ===== 结语 ===== -->
+<section class="epilogue">
+    <div class="epilogue-text scroll-reveal">
+        <p class="epi-highlight">灯海多元宇宙，仍在生长。</p>
+        <p>每一条时间线都是一盏灯，每一个角色都是一束光。<br>
+        不是一盏灯，是所有灯一起亮。</p>
+        <p style="margin-top:2rem;color:var(--text-muted);">欢迎你来。你也亮一盏。</p>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-quote">灯海不灭，因为有人记得</div>
+    灯海多元宇宙
+</footer>
+
+<script src="starfield.js"></script>
+<script>
+    // ===== 导航与进度条 =====
+    const navbar = document.getElementById('navbar');
+
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // 移动端菜单
+    const menuToggle = document.getElementById('menuToggle');
+    menuToggle.addEventListener('click', () => {
+        menuToggle.classList.toggle('active');
+        navbar.classList.toggle('open');
+    });
+    navbar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        menuToggle.classList.remove('active');
+        navbar.classList.remove('open');
+    }));
+
+    // ===== Hero浮动粒子 =====
+    (function createFloatingParticles() {
+        const hero = document.querySelector('.hero');
+        if (!hero) return;
+        const container = document.createElement('div');
+        container.className = 'floating-particles';
+        hero.appendChild(container);
+
+        for (let i = 0; i < 20; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'fp-dot';
+            const size = Math.random() * 4 + 2;
+            dot.style.cssText = `
+                width: ${size}px; height: ${size}px;
+                left: ${Math.random() * 100}%;
+                bottom: ${Math.random() * 30}%;
+                animation-delay: ${Math.random() * 8}s;
+                animation-duration: ${6 + Math.random() * 6}s;
+            `;
+            container.appendChild(dot);
+        }
+    })();
+
+    // ===== 打字机效果（Hero副标题） =====
+    (function typewriterEffect() {
+        const subtitle = document.querySelector('.hero .subtitle');
+        if (!subtitle) return;
+        const text = subtitle.textContent;
+        subtitle.textContent = '';
+        subtitle.style.opacity = '1';
+
+        let i = 0;
+        const cursor = document.createElement('span');
+        cursor.className = 'typewriter-cursor';
+
+        function type() {
+            if (i < text.length) {
+                subtitle.textContent = text.substring(0, i + 1);
+                subtitle.appendChild(cursor);
+                i++;
+                setTimeout(type, 35 + Math.random() * 40);
+            } else {
+                cursor.remove();
+            }
+        }
+        // 延迟开始打字机效果
+        setTimeout(type, 1200);
+    })();
+
+    // ===== 导航链接磁性悬停 =====
+    document.querySelectorAll('nav a').forEach(link => {
+        link.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-1px)';
+        });
+        link.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+
+    // ===== 按钮点击涟漪效果 =====
+    document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.cssText = `
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(107,141,214,0.3);
+                width: ${size}px; height: ${size}px;
+                left: ${e.clientX - rect.left - size/2}px;
+                top: ${e.clientY - rect.top - size/2}px;
+                pointer-events: none;
+                animation: rippleExpand 0.6s ease-out forwards;
+            `;
+            this.style.position = 'relative';
+            this.style.overflow = 'hidden';
+            this.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+    });
+
+    // 涟漪动画CSS注入
+    const rippleStyle = document.createElement('style');
+    rippleStyle.textContent = `
+        @keyframes rippleExpand {
+            from { transform: scale(0); opacity: 0.5; }
+            to { transform: scale(2.5); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(rippleStyle);
+</script>
+
+</body>
+</html>

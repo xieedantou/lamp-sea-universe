@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/6de428572e5c4f0aa1d965a941aa2a40.jpg~tplv-a9rns2rl98-image.png?lk3s=8e244e95&rcl=202603291555408639EF2D640FA8DFFFB8&rrcfp=dafada99&x-expires=2090994940&x-signature=cGQBCmonW0ZkJzWy7QTmrE1Ymqc%3D" type="image/png">
+<title>管理后台 · 繁星城</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        :root {
+            --bg-deep: #06060a;
+            --bg-surface: #0c0c14;
+            --bg-elevated: #12121c;
+            --text-primary: #e8e6e3;
+            --text-secondary: rgba(232,230,227,0.55);
+            --text-muted: rgba(232,230,227,0.3);
+            --accent-blue: #6b8dd6;
+            --accent-blue-dim: rgba(107,141,214,0.15);
+            --accent-gold: #c9a96e;
+            --accent-gold-dim: rgba(201,169,110,0.15);
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-hover: rgba(255,255,255,0.12);
+        }
+
+        /* ===== 导航栏 ===== */
+        .forum-nav {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(6,6,10,0.5);
+            backdrop-filter: blur(24px) saturate(1.2);
+            -webkit-backdrop-filter: blur(24px) saturate(1.2);
+            padding: 0 2rem;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 999;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .forum-nav.scrolled {
+            background: rgba(6,6,10,0.92);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .nav-logo {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.8rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            transition: color 0.3s ease;
+            position: relative;
+            padding: 0.4rem 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 1px;
+            background: var(--accent-blue);
+            transition: width 0.35s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .nav-nickname {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-post {
+            background: var(--accent-blue);
+            color: #fff;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-family: "Noto Sans SC", sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-post:hover {
+            background: #5a7cc5;
+            box-shadow: 0 0 20px rgba(107,141,214,0.3);
+        }
+
+        /* 汉堡菜单 */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 1000;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 22px; height: 1.5px;
+            background: var(--text-secondary);
+            margin: 6px 0;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 56px; left: 0; right: 0; bottom: 0;
+            background: rgba(6,6,10,0.96);
+            backdrop-filter: blur(24px);
+            z-index: 998;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 1.1rem;
+            letter-spacing: 0.08em;
+            transition: color 0.3s ease;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--text-primary);
+        }
+
+        /* ===== 主容器 ===== */
+        .admin-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 1.25rem 3rem;
+        }
+
+        .admin-header {
+            margin-bottom: 2rem;
+        }
+
+        .admin-header h1 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            letter-spacing: 0.06em;
+        }
+
+        .admin-header p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        /* ===== 统计卡片 ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-elevated);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-family: "Noto Serif SC", serif;
+        }
+
+        .stat-card:nth-child(1) .stat-value { color: var(--accent-blue); }
+        .stat-card:nth-child(2) .stat-value { color: var(--accent-gold); }
+        .stat-card:nth-child(3) .stat-value { color: #81b29a; }
+
+        /* ===== 管理区块 ===== */
+        .admin-section {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .section-header h2 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            letter-spacing: 0.04em;
+        }
+
+        .section-header .count-badge {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg-elevated);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* ===== 表格 ===== */
+        .admin-table-wrap {
+            overflow-x: auto;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 0.8rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        .admin-table th {
+            color: var(--text-muted);
+            font-weight: 400;
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+            background: var(--bg-elevated);
+        }
+
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .admin-table td {
+            color: var(--text-secondary);
+        }
+
+        .admin-table .cell-primary {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .admin-table .cell-muted {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .role-badge.admin {
+            color: var(--accent-blue);
+            background: var(--accent-blue-dim);
+            border-color: rgba(107,141,214,0.3);
+        }
+
+        .role-badge.owner {
+            color: var(--accent-gold);
+            background: var(--accent-gold-dim);
+            border-color: rgba(201,169,110,0.3);
+        }
+
+        .role-badge.user {
+            color: var(--text-muted);
+            background: transparent;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .status-badge.active {
+            color: #81b29a;
+            background: rgba(129,178,154,0.12);
+        }
+
+        .status-badge.banned {
+            color: #e07a5f;
+            background: rgba(224,122,95,0.12);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .action-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            transition: all 0.2s;
+            font-family: "Noto Sans SC", sans-serif;
+        }
+
+        .action-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .action-btn.danger:hover {
+            border-color: #e06060;
+            color: #e06060;
+        }
+
+        .action-btn.active {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            background: var(--accent-blue-dim);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* 加载状态 */
+        .loading-row td {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 20px; height: 20px;
+            border: 2px solid var(--border-subtle);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== Toast ===== */
+        .toast-container {
+            position: fixed;
+            top: 72px; right: 1.5rem;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            animation: toastIn 0.3s ease;
+            max-width: 320px;
+        }
+
+        .toast.success { border-left: 3px solid #81b29a; }
+        .toast.error { border-left: 3px solid #e07a5f; }
+        .toast.info { border-left: 3px solid var(--accent-blue); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== 用户头像下拉菜单 ===== */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-avatar-btn {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        .user-avatar-btn:hover {
+            filter: brightness(1.15);
+            transform: scale(1.05);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 0.5rem;
+            min-width: 160px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .user-dropdown.show { display: block; }
+
+        .user-dropdown-item {
+            display: block;
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-family: "Noto Sans SC", sans-serif;
+        }
+        .user-dropdown-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+
+        .user-dropdown-divider {
+            height: 1px;
+            background: var(--border-subtle);
+            margin: 0.3rem 0;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .forum-nav {
+                padding: 0 1rem;
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                display: none;
+                width: 100%;
+                order: 3;
+            }
+
+            .forum-nav.open .nav-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                padding: 0.5rem 0;
+                border-top: 1px solid var(--border-subtle);
+            }
+
+            .nav-user {
+                width: 100%;
+                order: 4;
+                justify-content: center;
+                padding-top: 0.5rem;
+                border-top: 1px solid var(--border-subtle);
+            }
+
+            .forum-nav:not(.open) .nav-user {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .admin-container {
+                padding: 64px 0.75rem 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-table th,
+            .admin-table td {
+                padding: 0.6rem 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+
+    <!-- 导航栏 -->
+    <nav class="forum-nav" id="forumNav">
+        <a href="index.html" class="nav-logo">繁星城</a>
+        <ul class="nav-links">
+            <li><a href="index.html">首页</a></li>
+            <li><a href="world.html">世界观</a></li>
+            <li><a href="roles.html">角色图鉴</a></li>
+            <li><a href="forum.html">论坛</a></li>
+        </ul>
+        <div class="nav-user" id="authArea">
+            <!-- JS 动态填充 -->
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="菜单">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- 移动端菜单 -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">首页</a>
+        <a href="world.html">世界观</a>
+        <a href="roles.html">角色图鉴</a>
+        <a href="forum.html">论坛</a>
+    </div>
+
+    <!-- Toast 容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 主容器 -->
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>管理后台</h1>
+            <p>繁星城 · 灯海多元宇宙</p>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">用户总数</div>
+                <div class="stat-value" id="statUsers">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">帖子总数</div>
+                <div class="stat-value" id="statThreads">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">今日发帖数</div>
+                <div class="stat-value" id="statToday">-</div>
+            </div>
+        </div>
+
+        <!-- 用户管理 -->
+        <div class="admin-section">
+            <div class="section-header">
+                <h2>用户管理</h2>
+                <span class="count-badge" id="userCountBadge">0 位用户</span>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>昵称</th>
+                            <th>用户名</th>
+                            <th>角色</th>
+                            <th>注册时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="loading-row"><td colspan="6"><div class="spinner"></div> 加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 帖子管理 -->
+        <div class="admin-section">
+            <div class="section-header">
+                <h2>帖子管理</h2>
+                <span class="count-badge" id="threadCountBadge">0 个帖子</span>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table" id="threadsTable">
+                    <thead>
+                        <tr>
+                            <th>标题</th>
+                            <th>作者</th>
+                            <th>分类</th>
+                            <th>发布时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="loading-row"><td colspan="5"><div class="spinner"></div> 加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="starfield.js"></script>
+    <script>
+        /* ===== 状态 ===== */
+        let currentUser = null;
+        let allUsers = [];
+        let allThreads = [];
+
+        /* ===== 用户认证系统 ===== */
+        function initAuth() {
+            const saved = localStorage.getItem('lampsea_auth');
+            if (saved) {
+                try {
+                    const { token, user } = JSON.parse(saved);
+                    currentUser = user;
+                } catch { localStorage.removeItem('lampsea_auth'); }
+            }
+            // 权限检查
+            if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'owner')) {
+                window.location.href = 'forum.html';
+                return;
+            }
+            updateAuthUI();
+        }
+
+        function stringToColor(str) {
+            const colors = ['#6b8dd6','#c44040','#9b6bbf','#c9a96e','#5a9e6f','#d4726a','#5a9e9e','#b07acc','#7a8dd6','#cc7a4a'];
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            return colors[Math.abs(hash) % colors.length];
+        }
+
+        function updateAuthUI() {
+            const authArea = document.getElementById('authArea');
+            if (!authArea) return;
+
+            if (currentUser) {
+                const initial = (currentUser.nickname || currentUser.username || '?')[0].toUpperCase();
+                const avatarBg = stringToColor(currentUser.username || currentUser.nickname || 'default');
+                authArea.innerHTML = `
+                    <a href="forum.html" class="btn-post">&#9998; 发帖</a>
+                    <div class="user-menu">
+                        <button class="user-avatar-btn" onclick="toggleUserMenu()" title="${escapeHtml(currentUser.nickname)}" style="background:${avatarBg};border-color:${avatarBg};">${escapeHtml(initial)}</button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div style="padding:0.5rem 0.8rem;font-size:0.82rem;color:var(--text-muted);">${escapeHtml(currentUser.nickname)}</div>
+                            <div class="user-dropdown-divider"></div>
+                            <button class="user-dropdown-item" onclick="window.location.href='forum.html'">返回论坛</button>
+                            <button class="user-dropdown-item" onclick="handleLogout()" style="color:#e06060;">退出登录</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) dropdown.classList.toggle('show');
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.querySelector('.user-menu');
+            const dropdown = document.getElementById('userDropdown');
+            if (menu && dropdown && !menu.contains(e.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('lampsea_auth');
+            localStorage.removeItem('lampsea_user');
+            localStorage.removeItem('lampsea_token');
+            window.location.href = 'forum.html';
+        }
+
+        /* ===== 工具函数 ===== */
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatTime(time) {
+            if (!time) return '';
+            const d = new Date(time);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const h = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            return y + '-' + m + '-' + day + ' ' + h + ':' + min;
+        }
+
+        function getAuthToken() {
+            try {
+                const auth = JSON.parse(localStorage.getItem('lampsea_auth') || '{}');
+                return auth.token || '';
+            } catch { return ''; }
+        }
+
+        function showToast(message, type) {
+            type = type || 'info';
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        /* ===== 分类名称映射 ===== */
+        const categoryNames = {
+            all: '全部',
+            center: '灯海之心',
+            legend: '不灭的史诗',
+            reality: '人间灯火',
+            academy: '花与贤者',
+            endless: '无限回响',
+            fanwork: '外来的光'
+        };
+
+        /* ===== 加载统计数据 ===== */
+        async function loadStats() {
+            try {
+                const [usersRes, threadsRes] = await Promise.all([
+                    fetch('/api/admin/getUsers', { headers: { 'Authorization': 'Bearer ' + getAuthToken() } }),
+                    fetch('/api/forum/getThreads?category=all&page=1&limit=100')
+                ]);
+                const usersData = await usersRes.json();
+                const threadsData = await threadsRes.json();
+
+                allUsers = usersData.users || [];
+                allThreads = threadsData.threads || [];
+
+                document.getElementById('statUsers').textContent = allUsers.length;
+                document.getElementById('statThreads').textContent = allThreads.length;
+                document.getElementById('userCountBadge').textContent = allUsers.length + ' 位用户';
+                document.getElementById('threadCountBadge').textContent = allThreads.length + ' 个帖子';
+
+                // 计算今日发帖数
+                const now = new Date();
+                const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const todayCount = allThreads.filter(t => {
+                    const d = new Date(t.createdAt || t.createTime);
+                    return d >= startOfDay;
+                }).length;
+                document.getElementById('statToday').textContent = todayCount;
+
+                renderUsers();
+                renderThreads();
+            } catch (e) {
+                showToast('数据加载失败', 'error');
+            }
+        }
+
+        /* ===== 渲染用户表格 ===== */
+        function renderUsers() {
+            const tbody = document.querySelector('#usersTable tbody');
+            if (!allUsers.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">暂无用户</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = allUsers.map(u => {
+                const roleClass = u.role === 'owner' ? 'owner' : (u.role === 'admin' ? 'admin' : 'user');
+                const roleText = u.role === 'owner' ? '所有者' : (u.role === 'admin' ? '管理员' : '用户');
+                const statusClass = u.banned ? 'banned' : 'active';
+                const statusText = u.banned ? '已封禁' : '正常';
+                return `
+                    <tr>
+                        <td class="cell-primary">${escapeHtml(u.nickname || u.username)}</td>
+                        <td>${escapeHtml(u.username)}</td>
+                        <td><span class="role-badge ${roleClass}">${roleText}</span></td>
+                        <td class="cell-muted">${formatTime(u.createdAt)}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn" onclick="changeUserRole('${escapeHtml(u._id || u.id)}', '${u.role === 'admin' ? 'user' : 'admin'}')">${u.role === 'admin' ? '降为用户' : '设为管理员'}</button>
+                                <button class="action-btn danger" onclick="${u.banned ? 'unbanUser' : 'banUser'}('${escapeHtml(u._id || u.id)}')">${u.banned ? '解封' : '封禁'}</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /* ===== 渲染帖子表格 ===== */
+        function renderThreads() {
+            const tbody = document.querySelector('#threadsTable tbody');
+            if (!allThreads.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">暂无帖子</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = allThreads.map(t => {
+                const catName = categoryNames[t.category] || t.category || '未分类';
+                return `
+                    <tr>
+                        <td class="cell-primary" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.title)}</td>
+                        <td>${escapeHtml(t.author || t.nickname || '匿名')}</td>
+                        <td>${escapeHtml(catName)}</td>
+                        <td class="cell-muted">${formatTime(t.createdAt || t.createTime)}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn ${t.pinned ? 'active' : ''}" onclick="adminPinThread('${escapeHtml(t._id || t.id)}', ${!t.pinned})">${t.pinned ? '取消置顶' : '置顶'}</button>
+                                <button class="action-btn danger" onclick="adminDeleteThread('${escapeHtml(t._id || t.id)}')">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /* ===== 管理员操作 ===== */
+        async function changeUserRole(userId, newRole) {
+            try {
+                const res = await fetch('/api/admin/updateUserRole', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getAuthToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ userId, role: newRole })
+                });
+                const data = await res.json();
+                if (!data.error) {
+                    showToast('角色已更新', 'success');
+                    loadStats();
+                } else {
+                    showToast(data.error, 'error');
+                }
+            } catch {
+                showToast('操作失败', 'error');
+            }
+        }
+
+        async function banUser(userId) {
+            if (!confirm('确定要封禁此用户吗？')) return;
+            try {
+                const res = await fetch('/api/admin/banUser', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getAuthToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ userId, banned: true })
+                });
+                const data = await res.json();
+                if (!data.error) {
+                    showToast('用户已封禁', 'success');
+                    loadStats();
+                } else {
+                    showToast(data.error, 'error');
+                }
+            } catch {
+                showToast('操作失败', 'error');
+            }
+        }
+
+        async function unbanUser(userId) {
+            try {
+                const res = await fetch('/api/admin/banUser', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getAuthToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ userId, banned: false })
+                });
+                const data = await res.json();
+                if (!data.error) {
+                    showToast('用户已解封', 'success');
+                    loadStats();
+                } else {
+                    showToast(data.error, 'error');
+                }
+            } catch {
+                showToast('操作失败', 'error');
+            }
+        }
+
+        async function adminDeleteThread(id) {
+            if (!confirm('确定要删除此帖子吗？')) return;
+            try {
+                const res = await fetch('/api/admin/deleteThread?id=' + id, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + getAuthToken(), 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await res.json();
+                if (!data.error) {
+                    showToast('帖子已删除', 'success');
+                    loadStats();
+                } else {
+                    showToast(data.error, 'error');
+                }
+            } catch {
+                showToast('操作失败', 'error');
+            }
+        }
+
+        async function adminPinThread(id, pinned) {
+            try {
+                const res = await fetch('/api/admin/pinThread', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getAuthToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ id, pinned })
+                });
+                const data = await res.json();
+                if (!data.error) {
+                    showToast(data.message, 'success');
+                    loadStats();
+                } else {
+                    showToast(data.error, 'error');
+                }
+            } catch {
+                showToast('操作失败', 'error');
+            }
+        }
+
+        /* ===== 导航栏滚动效果 ===== */
+        window.addEventListener('scroll', function () {
+            const nav = document.getElementById('forumNav');
+            if (window.scrollY > 20) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        /* ===== 汉堡菜单 ===== */
+        document.getElementById('menuToggle').addEventListener('click', function () {
+            this.classList.toggle('active');
+            document.getElementById('mobileMenu').classList.toggle('active');
+            document.querySelector('.forum-nav').classList.toggle('open');
+        });
+
+        /* ===== 初始化 ===== */
+        initAuth();
+        loadStats();
+    </script>
+</body>
+</html>
